@@ -50,16 +50,6 @@
     "image": "images/ios/Alucard_Legend.jpg"
   },
   {
-    "file": "android/Alucard_TungTungSahurX.zip",
-    "platform": "android",
-    "hero": "Alucard",
-    "skin": "TungTungSahurX",
-    "files": 3,
-    "bytes": 1548881,
-    "source": "Tung Tung Sahur X Alucard-Banezy Official.zip",
-    "image": null
-  },
-  {
     "file": "ios/Argus_StarWars.zip",
     "platform": "ios",
     "hero": "Argus",
@@ -160,16 +150,6 @@
     "image": "images/ios/Cecilion_SoulVessel.jpg"
   },
   {
-    "file": "ios/Chou_KOF.zip",
-    "platform": "ios",
-    "hero": "Chou",
-    "skin": "KOF",
-    "files": 32,
-    "bytes": 10777586,
-    "source": "Chou KOF.zip",
-    "image": "images/ios/Chou_KOF.jpg"
-  },
-  {
     "file": "android/Chou_KOFStun.zip",
     "platform": "android",
     "hero": "Chou",
@@ -238,16 +218,6 @@
     "bytes": 15035971,
     "source": "[Dyrroth Orochi Chris] Script PASSWORD IN VID by xsprexion.zip",
     "image": "images/ios/Dyrroth_OrochiChris.jpg"
-  },
-  {
-    "file": "android/Eudora_SlendrinaX.zip",
-    "platform": "android",
-    "hero": "Eudora",
-    "skin": "SlendrinaX",
-    "files": 3,
-    "bytes": 553943,
-    "source": "Slendrina X Eudora - Banezy Official.zip",
-    "image": null
   },
   {
     "file": "ios/Fanny_Aspirant.zip",
@@ -390,16 +360,6 @@
     "image": "images/android/Guinevere_KOF.jpg"
   },
   {
-    "file": "android/Guinevere_StreetFighter.zip",
-    "platform": "android",
-    "hero": "Guinevere",
-    "skin": "StreetFighter",
-    "files": 135,
-    "bytes": 36746374,
-    "source": "1.Guinevere Street Fighter - Default (SFILE.MOBI).zip",
-    "image": null
-  },
-  {
     "file": "ios/Gusion_Collector.zip",
     "platform": "ios",
     "hero": "Gusion",
@@ -408,16 +368,6 @@
     "bytes": 11391787,
     "source": "Gusion Collector pw owl08.zip",
     "image": "images/ios/Gusion_Collector.jpg"
-  },
-  {
-    "file": "ios/Gusion_KOF.zip",
-    "platform": "ios",
-    "hero": "Gusion",
-    "skin": "KOF",
-    "files": 41,
-    "bytes": 9361242,
-    "source": "gusionkof.zip",
-    "image": "images/ios/Gusion_KOF.jpg"
   },
   {
     "file": "ios/Harith_Killau.zip",
@@ -528,16 +478,6 @@
     "bytes": 24178434,
     "source": "Lesley Fatcat.zip",
     "image": "images/ios/Lesley_Fatcat.jpg"
-  },
-  {
-    "file": "ios/Ling_KungFuPanda.zip",
-    "platform": "ios",
-    "hero": "Ling",
-    "skin": "KungFuPanda",
-    "files": 32,
-    "bytes": 8037469,
-    "source": "Ling Lord Shen Kung Fu Panda (IOS - cupecups).zip",
-    "image": "images/ios/Ling_KungFuPanda.jpg"
   },
   {
     "file": "android/Ling_Neobeast.zip",
@@ -1510,16 +1450,6 @@
     "image": "images/android/Angela_Halloween.jpg"
   },
   {
-    "file": "android/Angela_HelloKittyStrering.zip",
-    "platform": "android",
-    "hero": "Angela",
-    "skin": "HelloKittyStrering",
-    "files": 38,
-    "bytes": 11669843,
-    "source": "angela hello kitty strering.zip",
-    "image": null
-  },
-  {
     "file": "android/Angela_KishinDensetsu.zip",
     "platform": "android",
     "hero": "Angela",
@@ -1558,16 +1488,6 @@
     "bytes": 6154645,
     "source": "angela venom.zip",
     "image": "images/android/Angela_Venom.jpg"
-  },
-  {
-    "file": "android/Angela_WaterLilyX.zip",
-    "platform": "android",
-    "hero": "Angela",
-    "skin": "WaterLilyX",
-    "files": 34,
-    "bytes": 7152082,
-    "source": "angela x water lily.zip",
-    "image": null
   },
   {
     "file": "android/Argus_Star.zip",
@@ -2320,16 +2240,6 @@
     "image": "images/android/Bruno_HelloStriker.jpg"
   },
   {
-    "file": "android/Bruno_Hero.zip",
-    "platform": "android",
-    "hero": "Bruno",
-    "skin": "Hero",
-    "files": 44,
-    "bytes": 9700902,
-    "source": "bruno hero.zip",
-    "image": null
-  },
-  {
     "file": "android/Bruno_Star.zip",
     "platform": "android",
     "hero": "Bruno",
@@ -2550,16 +2460,6 @@
     "image": "images/android/Chip_Elite.jpg"
   },
   {
-    "file": "android/Chou_ArmoredTitan.zip",
-    "platform": "android",
-    "hero": "Chou",
-    "skin": "ArmoredTitan",
-    "files": 14,
-    "bytes": 2676271,
-    "source": "chou armored titan.zip",
-    "image": null
-  },
-  {
     "file": "android/Chou_DragonShiryu.zip",
     "platform": "android",
     "hero": "Chou",
@@ -2588,16 +2488,6 @@
     "bytes": 10927848,
     "source": "chou epic.zip",
     "image": "images/android/Chou_Epic.jpg"
-  },
-  {
-    "file": "android/Chou_Hero.zip",
-    "platform": "android",
-    "hero": "Chou",
-    "skin": "Hero",
-    "files": 36,
-    "bytes": 9525701,
-    "source": "chou hero.zip",
-    "image": null
   },
   {
     "file": "android/Chou_LibraShinryu.zip",
@@ -2648,16 +2538,6 @@
     "bytes": 8283019,
     "source": "chou x gojo satoru.zip",
     "image": "images/android/Chou_GojoSatoruX.jpg"
-  },
-  {
-    "file": "android/Chou_GrandpaX.zip",
-    "platform": "android",
-    "hero": "Chou",
-    "skin": "GrandpaX",
-    "files": 1,
-    "bytes": 272415,
-    "source": "chou x grandpa.zip",
-    "image": null
   },
   {
     "file": "android/Chou_ItadoriX.zip",
@@ -2800,16 +2680,6 @@
     "image": "images/android/Claude_ChrismasRevamp.jpg"
   },
   {
-    "file": "android/Claude_Collector.zip",
-    "platform": "android",
-    "hero": "Claude",
-    "skin": "Collector",
-    "files": 53,
-    "bytes": 13166619,
-    "source": "claude collector.zip",
-    "image": null
-  },
-  {
     "file": "android/Claude_EpicRevamp.zip",
     "platform": "android",
     "hero": "Claude",
@@ -2950,16 +2820,6 @@
     "image": "images/android/Clint_GojoX.jpg"
   },
   {
-    "file": "android/Argus_AbyssCustom.zip",
-    "platform": "android",
-    "hero": "Argus",
-    "skin": "AbyssCustom",
-    "files": 53,
-    "bytes": 3818065,
-    "source": "custom argus abyss.zip",
-    "image": null
-  },
-  {
     "file": "android/Cyclops_Collector.zip",
     "platform": "android",
     "hero": "Cyclops",
@@ -3040,16 +2900,6 @@
     "image": "images/android/Diggie_Epic.jpg"
   },
   {
-    "file": "android/Dyrroth_LightbornMod.zip",
-    "platform": "android",
-    "hero": "Dyrroth",
-    "skin": "LightbornMod",
-    "files": 26,
-    "bytes": 3227902,
-    "source": "dyroth lightborn(mod).zip",
-    "image": null
-  },
-  {
     "file": "android/Dyrroth_Starlight.zip",
     "platform": "android",
     "hero": "Dyrroth",
@@ -3120,16 +2970,6 @@
     "image": "images/android/Dyrroth_BorutoX.jpg"
   },
   {
-    "file": "android/Dyrroth_KX.zip",
-    "platform": "android",
-    "hero": "Dyrroth",
-    "skin": "KX",
-    "files": 201,
-    "bytes": 16074904,
-    "source": "dyrroth x k.zip",
-    "image": null
-  },
-  {
     "file": "android/Dyrroth_KanekiX.zip",
     "platform": "android",
     "hero": "Dyrroth",
@@ -3158,16 +2998,6 @@
     "bytes": 4941615,
     "source": "dyrroth x naruto.zip",
     "image": "images/android/Dyrroth_NarutoX.jpg"
-  },
-  {
-    "file": "android/Dyrroth_SaberX.zip",
-    "platform": "android",
-    "hero": "Dyrroth",
-    "skin": "SaberX",
-    "files": 29,
-    "bytes": 7020133,
-    "source": "dyrroth x saber.zip",
-    "image": null
   },
   {
     "file": "android/Dyrroth_SasukeX.zip",
@@ -3258,16 +3088,6 @@
     "bytes": 10471773,
     "source": "esmeralda collector.zip",
     "image": "images/android/Esmeralda_Collector.jpg"
-  },
-  {
-    "file": "android/Esmeralda_Hero.zip",
-    "platform": "android",
-    "hero": "Esmeralda",
-    "skin": "Hero",
-    "files": 38,
-    "bytes": 8540422,
-    "source": "esmeralda hero.zip",
-    "image": null
   },
   {
     "file": "android/Esmeralda_TsunadeX.zip",
@@ -4360,16 +4180,6 @@
     "image": "images/android/Harith_Collector.jpg"
   },
   {
-    "file": "android/Harith_Epic.zip",
-    "platform": "android",
-    "hero": "Harith",
-    "skin": "Epic",
-    "files": 71,
-    "bytes": 11188678,
-    "source": "harith epic.zip",
-    "image": null
-  },
-  {
     "file": "android/Harith_Killua.zip",
     "platform": "android",
     "hero": "Harith",
@@ -4620,16 +4430,6 @@
     "image": "images/android/Helcurt_KupaCollectorX.jpg"
   },
   {
-    "file": "android/Helcurt_SpiderX.zip",
-    "platform": "android",
-    "hero": "Helcurt",
-    "skin": "SpiderX",
-    "files": 1,
-    "bytes": 574755,
-    "source": "helcurt x spider.zip",
-    "image": null
-  },
-  {
     "file": "android/Helcurt_Zodiac.zip",
     "platform": "android",
     "hero": "Helcurt",
@@ -4748,16 +4548,6 @@
     "bytes": 11788676,
     "source": "ixia star.zip",
     "image": "images/android/Ixia_Star.jpg"
-  },
-  {
-    "file": "android/Jawhead_AllStar.zip",
-    "platform": "android",
-    "hero": "Jawhead",
-    "skin": "AllStar",
-    "files": 74,
-    "bytes": 14670973,
-    "source": "jawhead all star.zip",
-    "image": null
   },
   {
     "file": "android/Jawhead_Collector.zip",
@@ -5600,16 +5390,6 @@
     "image": "images/android/Lancelot_EliteNew.jpg"
   },
   {
-    "file": "android/Lancelot_Hero.zip",
-    "platform": "android",
-    "hero": "Lancelot",
-    "skin": "Hero",
-    "files": 362,
-    "bytes": 21379235,
-    "source": "lancelot hero.zip",
-    "image": null
-  },
-  {
     "file": "android/Lancelot_KishinDensetsu.zip",
     "platform": "android",
     "hero": "Lancelot",
@@ -6050,16 +5830,6 @@
     "image": "images/android/Ling_Collector.jpg"
   },
   {
-    "file": "android/Ling_KungfuPanda.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "KungfuPanda",
-    "files": 61,
-    "bytes": 16107359,
-    "source": "ling kungfu panda.zip",
-    "image": "images/android/Ling_KungfuPanda.jpg"
-  },
-  {
     "file": "android/Ling_Mworld.zip",
     "platform": "android",
     "hero": "Ling",
@@ -6068,16 +5838,6 @@
     "bytes": 10511237,
     "source": "ling mworld.zip",
     "image": "images/android/Ling_Mworld.jpg"
-  },
-  {
-    "file": "android/Ling_Star.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "Star",
-    "files": 37,
-    "bytes": 7028296,
-    "source": "ling star.zip",
-    "image": "images/android/Ling_Star.jpg"
   },
   {
     "file": "android/Lolita_LunarFest.zip",
@@ -6118,16 +5878,6 @@
     "bytes": 12067111,
     "source": "lukas x orochi chris.zip",
     "image": "images/android/Lukas_OrochiChrisX.jpg"
-  },
-  {
-    "file": "android/Lunox_Collector.zip",
-    "platform": "android",
-    "hero": "Lunox",
-    "skin": "Collector",
-    "files": 67,
-    "bytes": 21209926,
-    "source": "lunox collector.zip",
-    "image": null
   },
   {
     "file": "android/Lunox_Elite2.zip",
@@ -6400,16 +6150,6 @@
     "image": "images/android/Martis_Star2.jpg"
   },
   {
-    "file": "android/Martis_MadaraX.zip",
-    "platform": "android",
-    "hero": "Martis",
-    "skin": "MadaraX",
-    "files": 30,
-    "bytes": 2061217,
-    "source": "martis x madara.zip",
-    "image": null
-  },
-  {
     "file": "android/Martis_ZoroX.zip",
     "platform": "android",
     "hero": "Martis",
@@ -6668,16 +6408,6 @@
     "bytes": 9211483,
     "source": "miya star2.zip",
     "image": "images/android/Miya_Star2.jpg"
-  },
-  {
-    "file": "android/Miya_Suzuhime.zip",
-    "platform": "android",
-    "hero": "Miya",
-    "skin": "Suzuhime",
-    "files": 25,
-    "bytes": 5879108,
-    "source": "miya suzuhime.zip",
-    "image": null
   },
   {
     "file": "android/Miya_PhoenixGoddessX.zip",
@@ -7100,16 +6830,6 @@
     "image": "images/android/Odette_LunarFest.jpg"
   },
   {
-    "file": "android/Odette_SpecialAspirantsX.zip",
-    "platform": "android",
-    "hero": "Odette",
-    "skin": "SpecialAspirantsX",
-    "files": 117,
-    "bytes": 7012865,
-    "source": "odette special x aspirants.zip",
-    "image": null
-  },
-  {
     "file": "android/Odette_Special.zip",
     "platform": "android",
     "hero": "Odette",
@@ -7458,16 +7178,6 @@
     "bytes": 5551606,
     "source": "pharsa star.zip",
     "image": "images/android/Pharsa_Star.jpg"
-  },
-  {
-    "file": "android/Pharsa_AngrySmileX.zip",
-    "platform": "android",
-    "hero": "Pharsa",
-    "skin": "AngrySmileX",
-    "files": 9,
-    "bytes": 4362874,
-    "source": "pharsa x angry & smile.zip",
-    "image": null
   },
   {
     "file": "android/Pharsa_LightningX.zip",
@@ -8268,16 +7978,6 @@
     "bytes": 4888192,
     "source": "tigreal x gon.zip",
     "image": "images/android/Tigreal_GonX.jpg"
-  },
-  {
-    "file": "android/Tigreal_ThorX.zip",
-    "platform": "android",
-    "hero": "Tigreal",
-    "skin": "ThorX",
-    "files": 18,
-    "bytes": 3576601,
-    "source": "tigreal x thor.zip",
-    "image": null
   },
   {
     "file": "android/Uranus_Epic.zip",
@@ -9379,15 +9079,6 @@
     "image": "images/android/Recall_ClassicTLPH.jpg"
   },
   {
-    "file": "android/Recall_ClassicValeAnnualStar.zip",
-    "platform": "android",
-    "hero": "Recall",
-    "skin": "ClassicValeAnnualStar",
-    "files": 7,
-    "bytes": 1111388,
-    "source": "injctr/REC4L: Classic - Vale Annual Star.zip"
-  },
-  {
     "file": "android/Recall_ClassicWingsOfJudgement.zip",
     "platform": "android",
     "hero": "Recall",
@@ -9516,15 +9207,6 @@
     "bytes": 13212699,
     "source": "gusion 11.11.zip",
     "image": "images/ios/Gusion_1111.jpg"
-  },
-  {
-    "file": "ios/Recall_AlphaLegends.zip",
-    "platform": "ios",
-    "hero": "Recall",
-    "skin": "AlphaLegends",
-    "files": 4,
-    "bytes": 557420,
-    "source": "Recall_AlphaLegend.zip"
   },
   {
     "file": "ios/Recall_ClassicAlphaLegend.zip",
@@ -9897,15 +9579,6 @@
     "image": "images/ios/Recall_ClassicTLPH.jpg"
   },
   {
-    "file": "ios/Recall_ClassicValeAnnualStar.zip",
-    "platform": "ios",
-    "hero": "Recall",
-    "skin": "ClassicValeAnnualStar",
-    "files": 7,
-    "bytes": 2911221,
-    "source": "injctr/REC4L: Classic - Vale Annual Star.zip"
-  },
-  {
     "file": "ios/Recall_ClassicWingsOfJudgement.zip",
     "platform": "ios",
     "hero": "Recall",
@@ -10056,16 +9729,6 @@
     "image": "images/ios/Ling_Neobeast.jpg"
   },
   {
-    "file": "ios/Ling_Panda.zip",
-    "platform": "ios",
-    "hero": "Ling",
-    "skin": "Panda",
-    "files": 50,
-    "bytes": 17255648,
-    "source": "ling panda.zip",
-    "image": "images/ios/Ling_Panda.jpg"
-  },
-  {
     "file": "ios/Cecilion_Collector.zip",
     "platform": "ios",
     "hero": "Cecilion",
@@ -10134,16 +9797,6 @@
     "bytes": 182149850,
     "source": "Default - Kagura Legend iOS.zip",
     "image": "images/ios/Kagura_Legend.jpg"
-  },
-  {
-    "file": "ios/Gusion_Kof.zip",
-    "platform": "ios",
-    "hero": "Gusion",
-    "skin": "Kof",
-    "files": 69,
-    "bytes": 21676106,
-    "source": "gusion kof.zip",
-    "image": "images/ios/Gusion_Kof.jpg"
   },
   {
     "file": "android/Gusion_MinatoNamikaze.zip",
@@ -10304,5 +9957,25 @@
     "bytes": 40948850,
     "source": "Ling_Phantom_Current.zip",
     "image": "images/ios/Ling_PhantomCurrent.jpg"
+  },
+  {
+    "file": "android/Ling_LordShen.zip",
+    "platform": "android",
+    "hero": "Ling",
+    "skin": "LordShen",
+    "files": 74,
+    "bytes": 9045750,
+    "source": "",
+    "image": "images/android/Ling_LordShen.png"
+  },
+  {
+    "file": "ios/Ling_LordShen.zip",
+    "platform": "ios",
+    "hero": "Ling",
+    "skin": "LordShen",
+    "files": 73,
+    "bytes": 23328651,
+    "source": "",
+    "image": "images/ios/Ling_LordShen.jpg"
   }
 ]

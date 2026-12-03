@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "ios",
+    "hero": "Ling",
+    "skin": "LordShen",
+    "zip_key": "ios/zip/Ling_LordShen.zip",
+    "image_key": "ios/images/Ling_LordShen.jpg",
+    "files": 73,
+    "bytes": 23328651,
+    "source": ""
+  }
+]

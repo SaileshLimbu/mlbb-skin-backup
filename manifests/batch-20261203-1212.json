@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "android",
+    "hero": "Ling",
+    "skin": "LordShen",
+    "zip_key": "android/zip/Ling_LordShen.zip",
+    "image_key": "android/images/Ling_LordShen.png",
+    "files": 74,
+    "bytes": 9045750,
+    "source": ""
+  }
+]
