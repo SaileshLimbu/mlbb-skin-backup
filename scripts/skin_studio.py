@@ -9,6 +9,7 @@ jobs from the browser:
   - Normalize        scripts/normalize_android_zips.py / scripts/normalize_zip_folders.py
   - Sync to DB       writes a batch manifest for skins that are already on R2 and, when the backend is set up
                      (.env, see below), imports it into the database right away. Upload does the same.
+  - Rename           changes the hero/skin name shown in the app (database only; zip, image and R2 keys stay)
   - Enable / Disable shows or hides skins in the app (database row only, files stay on R2)
   - Remove everywhere deletes the database row and the R2 zip + image (through the backend), then moves the
                      local files to the Trash
@@ -434,6 +435,9 @@ def inventory():
         stem = name[:-4]
         entry = by_file.get(f)
         hero, skin = (entry["hero"], entry["skin"]) if entry else split_stem(stem)
+        row = backend.get(f"{platform}/zip/{name}")
+        if row:  # the app shows the database name, which may have been renamed
+            hero, skin = row["hero"], row["skin"]
         exists = os.path.exists(f)
         local_bytes = os.path.getsize(f) if exists else None
         mtime = os.path.getmtime(f) if exists else None
@@ -535,8 +539,9 @@ work_queue = queue.Queue()
 job_lock = threading.Lock()
 KIND_NAMES = {"pull_images": "Download images", "match_renames": "Match R2 renames", "import": "Add skin", "convert": "Convert to iOS", "upload": "Upload to R2",
               "normalize": "Normalize", "register": "Sync to DB", "delete": "Delete local files",
-              "db_enable": "Enable in app", "db_disable": "Disable in app", "remove": "Remove everywhere"}
-DB_KINDS = ("db_enable", "db_disable", "remove")
+              "db_enable": "Enable in app", "db_disable": "Disable in app", "remove": "Remove everywhere",
+              "rename": "Rename"}
+DB_KINDS = ("db_enable", "db_disable", "remove", "rename")
 
 
 def manifest_entry(m, f):
@@ -817,6 +822,30 @@ def run_db_enabled(job, enabled):
             job.write(f"   FAILED {f}: {exc}")
 
 
+def run_rename(job):
+    """Changes the hero/skin name the app shows. Only the database row changes: the zip, the image, their R2 keys
+    and manifest.json keep their names, so nothing is re-uploaded."""
+    hero, skin = job.options["hero"], job.options["skin"]
+    for i, f in enumerate(job.files):
+        job.current = f
+        job.percent = 100.0 * i / max(len(job.files), 1)
+        platform, name = f.split("/", 1)
+        try:
+            row = backend.get(f"{platform}/zip/{name}")
+            if row is None:
+                raise RuntimeError("not in the database, Sync to DB first")
+            if (row["hero"], row["skin"]) == (hero, skin):
+                job.write(f"{f}: already named {hero} / {skin}")
+            else:
+                backend.call("PATCH", f"/{row['id']}", {"hero": hero, "skin": skin, "rename_files": False})
+                job.write(f"{f}: renamed {row['hero']} / {row['skin']} to {hero} / {skin}")
+                row.update(hero=hero, skin=skin)
+            job.ok += 1
+        except Exception as exc:
+            job.failed += 1
+            job.write(f"   FAILED {f}: {exc}")
+
+
 def run_remove(job):
     """Deletes a skin everywhere: the database row and its R2 files (the backend deletes both), R2 files that have
     no row (deleted here with rclone), then the local zip + image and the manifest.json entry."""
@@ -1089,6 +1118,7 @@ RUNNERS = {
     "db_enable": lambda job: run_db_enabled(job, True),
     "db_disable": lambda job: run_db_enabled(job, False),
     "remove": run_remove,
+    "rename": run_rename,
 }
 
 
@@ -1269,6 +1299,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"error": "only Android zips can be converted"}, 400)
             if kind in DB_KINDS and not backend.configured:
                 return self.send_json({"error": "backend sync is not set up: add SKIN_SYNC_TOKEN to .env and restart"}, 400)
+            if kind == "rename":
+                o = body.get("options") or {}
+                hero, skin = str(o.get("hero", "")).strip(), str(o.get("skin", "")).strip()
+                try:
+                    check_name("Hero", hero)
+                    check_name("Skin", skin)
+                except ValueError as exc:
+                    return self.send_json({"error": str(exc)}, 400)
+                if len({f.split("/", 1)[0] for f in files}) != len(files):
+                    return self.send_json({"error": "rename one skin at a time (plus its other-platform version)"}, 400)
+                body["options"] = {"hero": hero, "skin": skin}
             job = Job(kind, files, body.get("options") or {})
             jobs.append(job)
             work_queue.put(job)
