@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "android",
+    "hero": "Akai",
+    "skin": "KungfuPanda",
+    "zip_key": "android/zip/Akai_KungfuPanda.zip",
+    "image_key": "android/images/Akai_KungfuPanda.jpg",
+    "files": 32,
+    "bytes": 9945593,
+    "source": "akai kungfu panda.zip"
+  }
+]

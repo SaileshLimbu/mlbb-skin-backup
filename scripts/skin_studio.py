@@ -216,8 +216,10 @@ class Backend:
 
     def call(self, method, path="", body=None):
         data = json.dumps(body).encode() if body is not None else None
-        req = urllib.request.Request(f"{self.base}/admin/v1/skins{path}", data=data, method=method, headers={
-            "Authorization": f"Bearer {self.token}", "Content-Type": "application/json", "User-Agent": "SkinStudio/1.0"})
+        headers = {"Authorization": f"Bearer {self.token}", "User-Agent": "SkinStudio/1.0"}
+        if data is not None:  # Fastify rejects a JSON content type with an empty body (e.g. on DELETE)
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(f"{self.base}/admin/v1/skins{path}", data=data, method=method, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=120, context=TLS) as res:
                 return json.loads(res.read() or b"{}")
