@@ -319,6 +319,23 @@
 
   /* ---------- add skin dialog */
   .modal.wide { width: 600px; }
+  .modal.faq { width: 680px; max-height: 86vh; display: flex; flex-direction: column; }
+  .faq-list { overflow-y: auto; margin: 4px -6px 0; padding: 0 6px; }
+  .faq-list details { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: var(--panel-2); }
+  .faq-list details[open] { border-color: var(--line-2); }
+  .faq-list summary { cursor: pointer; padding: 12px 14px; font-weight: 600; font-size: 13.5px; color: var(--text); list-style: none; display: flex; gap: 10px; align-items: center; }
+  .faq-list summary::-webkit-details-marker { display: none; }
+  .faq-list summary::after { content: "+"; margin-left: auto; color: var(--dim); font-weight: 400; font-size: 16px; }
+  .faq-list details[open] summary::after { content: "–"; }
+  .faq-list .a { padding: 0 14px 14px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .faq-list .a ol, .faq-list .a ul { margin: 6px 0; padding-left: 20px; }
+  .faq-list .a li { margin: 3px 0; }
+  .faq-list .a p { margin: 6px 0; }
+  .faq-list .a b { color: var(--text); font-weight: 600; }
+  .faq-list code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); background: var(--panel-3); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
+  .faq-list dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0; }
+  .faq-list dl.terms dt { color: var(--text); font-weight: 600; }
+  .faq-list dl.terms dd { margin: 0; }
   .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
   .field > label { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .2px; }
   .inp { height: 40px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); padding: 0 12px; font: inherit; outline: none; width: 100%; transition: border-color .15s, box-shadow .15s; }
@@ -428,6 +445,10 @@
       <div class="group">
         <h3>Needs attention</h3>
         <div class="nav" id="flagNav"></div>
+      </div>
+      <div class="group">
+        <h3>FAQ</h3>
+        <div class="nav" id="faqNav"></div>
       </div>
     </aside>
 
@@ -911,6 +932,107 @@ function openRename(id) {
   setTimeout(() => $("#renSkin").select(), 50);
 }
 
+// ---------- FAQ (how everything works)
+const FAQ = [
+  { id: "phone", q: "Add a skin from my phone", a: `
+    <ol>
+      <li>Connect the phone with USB debugging on (<code>adb devices</code> must list it; the default device is <code>R5CR127LJ0F</code>).</li>
+      <li>Click <b>Open Extractor</b> at the top. It starts the Extractor (if it isn't running) and opens it in a new tab.</li>
+      <li>Find the skin and click <b>Zip</b>. It pulls the skin from the phone, builds it onto the hero's default skin and saves <code>android/&lt;Hero&gt;_&lt;Skin&gt;.zip</code>. The phone isn't changed. A rebuild overwrites the zip.</li>
+      <li>The skin's portrait is copied to <code>images/android/</code> as its preview, unless it already has one.</li>
+      <li>Back here, press <b>Refresh</b>, click <b>Not uploaded</b>, open the skin and click <b>Upload</b>. It's now on R2 and live in the app.</li>
+    </ol>
+    <p>Want it on iOS too? Use <b>Convert + upload</b> instead of Upload.</p>` },
+  { id: "add", q: "Add a skin zip I downloaded", a: `
+    <ol>
+      <li>Click <b>Add skin</b> (or drop the zip anywhere on this page).</li>
+      <li>Pick Android or iOS and type the hero and skin names. The file name is made from them (see "Names and file names").</li>
+      <li>Drop the zip and, optionally, a preview image (cropped to 160×260).</li>
+      <li>Tick <b>Upload to R2 after adding</b> to put it live right away.</li>
+    </ol>
+    <p>The zip is cleaned up to the standard layout: Android zips get <code>dragon2017/assets/...</code>, iOS zips get <code>&lt;Hero&gt;_&lt;Skin&gt;/Art|UI|Audio/...</code>. An Android skin added as iOS is refused: add it as Android, then convert.</p>` },
+  { id: "ios", q: "Make an iOS version of an Android skin", a: `
+    <p>Open the Android skin and click <b>Convert to iOS</b>, or <b>Convert + upload</b> to also upload the result. For many skins, select them and use the bottom bar (tick <b>then upload</b>).</p>
+    <p>The iOS zip is saved as <code>ios/&lt;same name&gt;.zip</code>. Filter <b>Android without iOS</b> lists the ones not converted yet.</p>` },
+  { id: "upload", q: "What happens when I upload?", a: `
+    <ol>
+      <li>The zip goes to R2 as <code>&lt;platform&gt;/zip/&lt;name&gt;.zip</code>, the image as <code>&lt;platform&gt;/images/&lt;name&gt;.jpg</code>. Each is checked by size after upload.</li>
+      <li><code>manifest.json</code> is updated and a batch file <code>manifests/batch-&lt;date&gt;.json</code> is written as a record.</li>
+      <li>The batch is imported into the database, so the skin shows in the app. The Activity log says "added to the app", "updated" or why it failed.</li>
+    </ol>
+    <p>Re-uploading a skin replaces its files and updates its size in the database. <b>Sync to DB</b> does step 3 alone, for skins already on R2.</p>` },
+  { id: "status", q: "What do the statuses mean?", a: `
+    <dl class="terms">
+      <dt>Synced</dt><dd>The zip and image on R2 match the local files.</dd>
+      <dt>Not uploaded</dt><dd>Only on this Mac. Upload it.</dd>
+      <dt>Outdated on R2</dt><dd>The local zip changed (rebuilt, normalized). Re-upload it.</dd>
+      <dt>Image not on R2</dt><dd>The zip is up, the preview isn't. Re-upload it.</dd>
+      <dt>Only on R2</dt><dd>No local zip. Fine to leave, or Remove everywhere.</dd>
+      <dt>Missing</dt><dd>In manifest.json, but the zip is nowhere.</dd>
+      <dt>Not in database</dt><dd>On R2 but not in the app, or the database has an old size. Use Sync to DB.</dd>
+      <dt>Hidden in app</dt><dd>In the database but disabled. Use Show in app.</dd>
+      <dt>Layout issues</dt><dd>The zip's folders aren't in the standard layout. Use Normalize, then re-upload.</dd>
+    </dl>` },
+  { id: "rename", q: "Rename a skin", a: `
+    <p>Open the skin and click <b>Rename…</b>. This changes only the name shown in the app (the database). The zip, image, R2 files and manifest.json keep their names, so nothing is re-uploaded. Tick the checkbox to rename the other platform's version too.</p>
+    <p>Phones may download the skin again after a rename, because the app's cache is keyed on the skin's last update time.</p>` },
+  { id: "remove", q: "Hide or remove a skin", a: `
+    <dl class="terms">
+      <dt>Hide in app</dt><dd>Disables it in the database. Files stay; <b>Show in app</b> brings it back.</dd>
+      <dt>Delete local files</dt><dd>Moves the zip and image on this Mac to the Trash. R2 and the app aren't touched.</dd>
+      <dt>Remove everywhere</dt><dd>Deletes the database row and the R2 zip + image for good, then trashes the local files. You have to type <code>delete</code>.</dd>
+    </dl>` },
+  { id: "names", q: "Names and file names", a: `
+    <p>Names may use letters, digits, space, <code>_ - ' .</code> (up to 64). The file name ("slug") is the name with spaces, <code>'</code> and <code>.</code> removed, case kept: <code>Chang'e</code> + <code>Dragon Tamer</code> → <code>Change_DragonTamer.zip</code>.</p>
+    <p>Use the same hero spelling as the existing skins (<code>Kimmy</code>, never <code>kimmy</code>), and the same names on Android and iOS. R2 is case-sensitive: <code>KungFuPanda</code> and <code>KungfuPanda</code> are different files there, but the same file on this Mac.</p>` },
+  { id: "files", q: "Where is everything?", a: `
+    <dl class="terms">
+      <dt><code>android/</code> <code>ios/</code></dt><dd>Skin zips. Not in git (they're on R2; regenerate Android ones with the Extractor).</dd>
+      <dt><code>images/android|ios/</code></dt><dd>Preview images, in git.</dd>
+      <dt><code>manifest.json</code></dt><dd>The local record of every skin. Edit it with <b>Manifest</b> (a backup is kept in <code>manifests/manifest-backups/</code>).</dd>
+      <dt><code>manifests/batch-*.json</code></dt><dd>One file per upload, what was sent to the database.</dd>
+      <dt><code>extractor/</code></dt><dd>The Extractor: <code>viewer/</code>, swap scripts, portraits in <code>images/&lt;Hero&gt;/</code>. Pulled files and builds (<code>skins/</code>, <code>swap_work/</code>, <code>swap_backup/</code>) aren't in git.</dd>
+      <dt>R2</dt><dd>Bucket <code>mlbb-skins</code>, reached with the rclone remote <code>r2:</code>.</dd>
+      <dt>Database</dt><dd>The <code>skins</code> table of neverlose-backend, reached through <code>/admin/v1/skins</code>.</dd>
+    </dl>` },
+  { id: "setup", q: "Setup on a new Mac", a: `
+    <ol>
+      <li>Install <code>rclone</code> and configure a remote named <code>r2</code> for the R2 bucket. Install <code>adb</code> for the Extractor.</li>
+      <li>Copy <code>.env.example</code> to <code>.env</code> and fill in <code>NEVERLOSE_API</code> and <code>SKIN_SYNC_TOKEN</code>. The token must equal <code>SKIN_SYNC_TOKEN</code> in the backend's <code>.env</code>; it starts with <code>nlss_</code> and only works on the skin routes. Make one with <code>echo nlss_$(openssl rand -base64 32 | tr -d '/+=')</code>.</li>
+      <li>Double-click <code>Skin Studio.command</code>. The first run creates <code>.venv</code>.</li>
+    </ol>
+    <p>Without <code>.env</code> everything works except the database: uploads copy the batch JSON to the clipboard for the admin panel instead.</p>` },
+  { id: "trouble", q: "Something went wrong", a: `
+    <dl class="terms">
+      <dt>R2 unreachable</dt><dd>rclone failed. If the R2 API token changed: <code>rclone config update r2 access_key_id … secret_access_key …</code>, then Refresh.</dd>
+      <dt>DB unreachable</dt><dd>Check <code>.env</code>: <code>NEVERLOSE_API</code>, and that <code>SKIN_SYNC_TOKEN</code> matches the backend's. HTTP 401 means the tokens differ.</dd>
+      <dt>"Skin Studio was updated"</dt><dd>Code changed since it started. Ctrl+C in its Terminal window, then open <code>Skin Studio.command</code> again.</dd>
+      <dt>Extractor won't open</dt><dd>See <code>extractor/.cache/viewer.log</code>. It uses port 8766 or the next free one; Skin Studio uses 8765.</dd>
+      <dt>Database import failed</dt><dd>The upload itself is done. Fix the reason in the log, then <b>Sync to DB</b>.</dd>
+      <dt>Zip shows the wrong hero name</dt><dd>Rename the skin, or fix <code>hero</code>/<code>skin</code> in Manifest before syncing a new skin.</dd>
+    </dl>` },
+];
+
+function renderFaqNav() {
+  $("#faqNav").innerHTML = FAQ.map(f => `<button data-faq="${f.id}">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>${esc(f.q)}</button>`).join("");
+}
+
+function openFaq(id) {
+  $("#modal").className = "modal faq";
+  $("#modal").innerHTML = `
+    <div class="mhead">
+      <div class="micon" style="background:rgba(143,124,255,.12);color:var(--accent);border-color:rgba(143,124,255,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></div>
+      <div><h3>How Skin Studio works</h3><div class="msub">Phone → Extractor → zip in <b>android/</b> → Upload (R2 + database) → live in the app.</div></div>
+    </div>
+    <div class="faq-list">${FAQ.map(f => `<details data-id="${f.id}" ${f.id === id ? "open" : ""}><summary>${esc(f.q)}</summary><div class="a">${f.a}</div></details>`).join("")}</div>
+    <div class="mfoot"><button class="btn" id="faqClose">Close</button></div>`;
+  $("#faqClose").onclick = closeModal;
+  $("#mscrim").classList.add("show");
+  const open = $(`.faq-list details[data-id="${id}"]`);
+  if (open) setTimeout(() => open.scrollIntoView({ block: "nearest" }), 30);
+}
+
 function closeModal() {
   if (add.busy || man.busy) return;
   if (man.open && man.dirty() && !man.discard) {
@@ -1230,6 +1352,7 @@ let qTimer;
 $("#q").addEventListener("input", e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value; render(); }, 120); });
 $("#platSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.platform = b.dataset.v; render(); } });
 $("#statusNav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.status = b.dataset.status; state.flag = null; render(); } });
+$("#faqNav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) openFaq(b.dataset.faq); });
 $("#flagNav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.flag = state.flag === b.dataset.flag ? null : b.dataset.flag; state.status = "all"; render(); } });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
 $("#refresh").addEventListener("click", () => load(true));
@@ -1300,6 +1423,7 @@ document.addEventListener("keydown", e => {
 });
 setInterval(renderR2, 30000);
 
+renderFaqNav();
 render();
 load();
 pollJobs();
