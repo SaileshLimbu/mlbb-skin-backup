@@ -9,6 +9,8 @@ jobs from the browser:
   - Normalize        scripts/normalize_android_zips.py / scripts/normalize_zip_folders.py
   - List for DB      writes a batch manifest for skins that are already on R2
   - Add skin         imports a new zip (+ optional image) into android/ or ios/, normalized, into manifest.json
+  - Match renames    runs automatically after each R2 listing: a skin renamed on R2 (same platform, hero and
+                     byte size, only one candidate) gets the same name locally: zip, image and manifest.json
   - Download images  runs automatically after each R2 listing: images on R2 that are missing locally are
                      downloaded into images/<platform>/ (local images are never overwritten)
   - Delete           moves the local zip + image to the macOS Trash (never touches R2: the backend deletes
@@ -362,7 +364,7 @@ jobs = []
 work_queue = queue.Queue()
 # Held while a job runs, so a manifest.json edited in the page is never saved in the middle of a job.
 job_lock = threading.Lock()
-KIND_NAMES = {"pull_images": "Download images", "import": "Add skin", "convert": "Convert to iOS", "upload": "Upload to R2",
+KIND_NAMES = {"pull_images": "Download images", "match_renames": "Match R2 renames", "import": "Add skin", "convert": "Convert to iOS", "upload": "Upload to R2",
               "normalize": "Normalize", "register": "List for DB", "delete": "Delete local files"}
 
 
@@ -734,6 +736,85 @@ def run_pull_images(job):
             job.write(f"   FAILED {f}: {exc}")
 
 
+def find_r2_renames():
+    """Pairs of (local file, R2 file) where a skin was renamed on R2 but not on this Mac: the local zip is not on R2,
+    and exactly one R2-only zip has the same platform, hero and byte size (and vice versa)."""
+    if not r2.objects:
+        return []
+    manifest = load_manifest()
+    names = {e["file"] for e in manifest}
+    for platform in PLATFORMS:
+        names.update(f"{platform}/{os.path.basename(p)}" for p in glob.glob(f"{platform}/*.zip"))
+    hero_of = lambda f: f.split("/", 1)[1].split("_", 1)[0].lower()
+    local_only, r2_only = [], []
+    for f in names:
+        if os.path.exists(f) and r2.get(f"{f.split('/', 1)[0]}/zip/{f.split('/', 1)[1]}") is None:
+            local_only.append((f, os.path.getsize(f)))
+    for key, size in r2.objects.items():
+        m = re.match(r"^(android|ios)/zip/([^/]+\.zip)$", key)
+        if m and not os.path.exists(f"{m.group(1)}/{m.group(2)}"):
+            r2_only.append((f"{m.group(1)}/{m.group(2)}", size))
+    pair = lambda a, b: a[0].split("/")[0] == b[0].split("/")[0] and hero_of(a[0]) == hero_of(b[0]) and a[1] == b[1]
+    pairs = []
+    for a in local_only:
+        hits = [b for b in r2_only if pair(a, b)]
+        if len(hits) == 1 and [x for x in local_only if pair(x, hits[0])] == [a]:
+            pairs.append((a[0], hits[0][0]))
+    return pairs
+
+
+def run_match_renames(job):
+    """Renames local zips, images and manifest entries to the names they were given on R2."""
+    for i, (old, new) in enumerate(job.options["pairs"]):
+        job.current = new
+        job.percent = 100.0 * i / max(len(job.options["pairs"]), 1)
+        platform = new.split("/", 1)[0]
+        old_stem, new_stem = old.split("/", 1)[1][:-4], new.split("/", 1)[1][:-4]
+        try:
+            if not os.path.exists(old) or os.path.exists(new):
+                raise RuntimeError("already changed, skipped")
+            if r2.get(f"{platform}/zip/{new.split('/', 1)[1]}") != os.path.getsize(old):
+                raise RuntimeError("R2 file changed since the listing, skipped")
+            job.write(f"{old} was renamed on R2 to {new}")
+            os.rename(old, new)
+            job.write(f"   renamed the zip")
+            m = load_manifest()
+            entry = next((e for e in m if e["file"] == old), None)
+            old_img = local_image(platform, old_stem, entry)
+            new_img = local_image(platform, new_stem, None)
+            if old_img and new_img:
+                move_to_trash(old_img)
+                job.write(f"   moved {old_img} to the Trash ({new_img} is already here)")
+            elif old_img:
+                new_img = f"images/{platform}/{new_stem}{os.path.splitext(old_img)[1]}"
+                os.rename(old_img, new_img)
+                job.write(f"   renamed {old_img} to {new_img}")
+            if entry is not None:
+                hero, skin = split_stem(new_stem)
+                entry.update(file=new, hero=hero, skin=skin)
+                if new_img:
+                    entry["image"] = new_img
+                else:
+                    entry.pop("image", None)
+                save_manifest(m)
+                job.write("   updated manifest.json")
+            job.ok += 1
+        except Exception as exc:
+            job.failed += 1
+            job.write(f"   {old}: {exc}")
+
+
+def queue_rename_sync():
+    """Queues a rename of local skins that were renamed on R2 (skipped if one is already pending)."""
+    if any(j.kind == "match_renames" and j.status in ("queued", "running") for j in jobs):
+        return
+    pairs = find_r2_renames()
+    if pairs:
+        job = Job("match_renames", [new for _, new in pairs], {"pairs": pairs})
+        jobs.append(job)
+        work_queue.put(job)
+
+
 def queue_image_sync():
     """Queues a download of the images that are on R2 but not on this Mac (skipped if one is already pending)."""
     if not r2.objects or any(j.kind == "pull_images" and j.status in ("queued", "running") for j in jobs):
@@ -747,6 +828,7 @@ def queue_image_sync():
 
 RUNNERS = {
     "pull_images": run_pull_images,
+    "match_renames": run_match_renames,
     "import": run_import,
     "convert": run_convert, "upload": run_upload, "normalize": run_normalize, "register": run_register,
     "delete": run_delete,
@@ -879,6 +961,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/skins":
             if "refresh" in parse_qs(url.query):
                 r2.refresh()
+                queue_rename_sync()
                 queue_image_sync()
             else:
                 r2.ensure()
@@ -947,7 +1030,7 @@ def main():
         sys.exit(f"No free port between {args.port} and {args.port + 19}")
 
     threading.Thread(target=worker, daemon=True).start()
-    threading.Thread(target=lambda: (r2.ensure(), queue_image_sync()), daemon=True).start()
+    threading.Thread(target=lambda: (r2.ensure(), queue_rename_sync(), queue_image_sync()), daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
     print(f"Skin Studio running at {url}  (Ctrl+C to stop)", flush=True)
     if not args.no_browser:

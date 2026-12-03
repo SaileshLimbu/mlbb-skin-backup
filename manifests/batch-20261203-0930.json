@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "android",
+    "hero": "Ling",
+    "skin": "PhantomCurrent",
+    "zip_key": "android/zip/Ling_PhantomCurrent.zip",
+    "image_key": "android/images/Ling_PhantomCurrent.jpg",
+    "files": 77,
+    "bytes": 12440917,
+    "source": "Ling_Phantom_Current.zip"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "android",
+    "hero": "Selena",
+    "skin": "SilverboltRaiko",
+    "zip_key": "android/zip/Selena_SilverboltRaiko.zip",
+    "image_key": "android/images/Selena_SilverboltRaiko.jpg",
+    "files": 86,
+    "bytes": 26415406,
+    "source": "Selena_Silverbolt_Raiko.zip"
+  }
+]

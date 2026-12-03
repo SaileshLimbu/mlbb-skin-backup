@@ -530,14 +530,14 @@
     "image": "images/ios/Lesley_Fatcat.jpg"
   },
   {
-    "file": "ios/Ling_LordShenKungFuPanda.zip",
+    "file": "ios/Ling_KungFuPanda.zip",
     "platform": "ios",
     "hero": "Ling",
-    "skin": "LordShenKungFuPanda",
+    "skin": "KungFuPanda",
     "files": 32,
     "bytes": 8037469,
     "source": "Ling Lord Shen Kung Fu Panda (IOS - cupecups).zip",
-    "image": "images/ios/Ling_LordShenKungFuPanda.jpg"
+    "image": "images/ios/Ling_KungFuPanda.jpg"
   },
   {
     "file": "android/Ling_Neobeast.zip",
@@ -6050,16 +6050,6 @@
     "image": "images/android/Ling_Collector.jpg"
   },
   {
-    "file": "android/Ling_DragonTamer.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "DragonTamer",
-    "files": 36,
-    "bytes": 16754261,
-    "source": "ling dragon tamer.zip",
-    "image": "images/android/Ling_DragonTamer.jpg"
-  },
-  {
     "file": "android/Ling_KungfuPanda.zip",
     "platform": "android",
     "hero": "Ling",
@@ -6080,26 +6070,6 @@
     "image": "images/android/Ling_Mworld.jpg"
   },
   {
-    "file": "android/Ling_Panda.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "Panda",
-    "files": 50,
-    "bytes": 13625115,
-    "source": "ling panda.zip",
-    "image": "images/android/Ling_Panda.jpg"
-  },
-  {
-    "file": "android/Ling_Special.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "Special",
-    "files": 35,
-    "bytes": 5481513,
-    "source": "ling special.zip",
-    "image": "images/android/Ling_Special.jpg"
-  },
-  {
     "file": "android/Ling_Star.zip",
     "platform": "android",
     "hero": "Ling",
@@ -6108,96 +6078,6 @@
     "bytes": 7028296,
     "source": "ling star.zip",
     "image": "images/android/Ling_Star.jpg"
-  },
-  {
-    "file": "android/Ling_ChibiX.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "ChibiX",
-    "files": 2,
-    "bytes": 4728569,
-    "source": "ling x chibi.zip",
-    "image": "images/android/Ling_ChibiX.jpg"
-  },
-  {
-    "file": "android/Ling_ItachiAnbuX.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "ItachiAnbuX",
-    "files": 19,
-    "bytes": 1637733,
-    "source": "ling x itachi anbu.zip",
-    "image": "images/android/Ling_ItachiAnbuX.jpg"
-  },
-  {
-    "file": "android/Ling_KamisatoX.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "KamisatoX",
-    "files": 59,
-    "bytes": 4466285,
-    "source": "ling x kamisato.zip",
-    "image": "images/android/Ling_KamisatoX.jpg"
-  },
-  {
-    "file": "android/Ling_LeviAckermanX.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "LeviAckermanX",
-    "files": 30,
-    "bytes": 3857006,
-    "source": "ling x levi ackerman.zip",
-    "image": "images/android/Ling_LeviAckermanX.jpg"
-  },
-  {
-    "file": "android/Ling_LeviX.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "LeviX",
-    "files": 27,
-    "bytes": 9575040,
-    "source": "ling x levi.zip",
-    "image": "images/android/Ling_LeviX.jpg"
-  },
-  {
-    "file": "android/Ling_SasukeX.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "SasukeX",
-    "files": 78,
-    "bytes": 11347327,
-    "source": "ling x sasuke.zip",
-    "image": "images/android/Ling_SasukeX.jpg"
-  },
-  {
-    "file": "android/Ling_Sasuke2X.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "Sasuke2X",
-    "files": 89,
-    "bytes": 17103359,
-    "source": "ling x sasuke2.zip",
-    "image": "images/android/Ling_Sasuke2X.jpg"
-  },
-  {
-    "file": "android/Ling_TakenakaX.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "TakenakaX",
-    "files": 32,
-    "bytes": 4486042,
-    "source": "ling x takenaka.zip",
-    "image": "images/android/Ling_TakenakaX.jpg"
-  },
-  {
-    "file": "android/Ling_ToshiroHitsugayaX.zip",
-    "platform": "android",
-    "hero": "Ling",
-    "skin": "ToshiroHitsugayaX",
-    "files": 29,
-    "bytes": 5971874,
-    "source": "ling x toshiro hitsugaya.zip",
-    "image": "images/android/Ling_ToshiroHitsugayaX.jpg"
   },
   {
     "file": "android/Lolita_LunarFest.zip",
@@ -10056,104 +9936,104 @@
     "image": "images/ios/Recall_ClassicYZExorcist.jpg"
   },
   {
-    "file": "ios/RadiantKit_AlphaRed.zip",
+    "file": "ios/RadiantKit_Alpha.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Alpha Red",
+    "hero": "RadiantKit",
+    "skin": "Alpha",
     "files": 13,
     "bytes": 1625737,
     "source": "ALL RADIANT KITS IOS RED :: ALPHA RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_AlphaRed.jpg"
+    "image": "images/ios/RadiantKit_Alpha.jpg"
   },
   {
-    "file": "ios/RadiantKit_AlucardRed.zip",
+    "file": "ios/RadiantKit_Alucard.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Alucard Red",
+    "hero": "RadiantKit",
+    "skin": "Alucard",
     "files": 13,
     "bytes": 1610320,
     "source": "ALL RADIANT KITS IOS RED :: ALUCARD RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_AlucardRed.jpg"
+    "image": "images/ios/RadiantKit_Alucard.jpg"
   },
   {
-    "file": "ios/RadiantKit_FannyRed.zip",
+    "file": "ios/RadiantKit_Fanny.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Fanny Red",
+    "hero": "RadiantKit",
+    "skin": "Fanny",
     "files": 13,
     "bytes": 1570919,
     "source": "ALL RADIANT KITS IOS RED :: FANNY RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_FannyRed.jpg"
+    "image": "images/ios/RadiantKit_Fanny.jpg"
   },
   {
-    "file": "ios/RadiantKit_FreyaRed.zip",
+    "file": "ios/RadiantKit_Freya.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Freya Red",
+    "hero": "RadiantKit",
+    "skin": "Freya",
     "files": 13,
     "bytes": 1514431,
     "source": "ALL RADIANT KITS IOS RED :: FREYA RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_FreyaRed.jpg"
+    "image": "images/ios/RadiantKit_Freya.jpg"
   },
   {
-    "file": "ios/RadiantKit_GordRed.zip",
+    "file": "ios/RadiantKit_Gord.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Gord Red",
+    "hero": "RadiantKit",
+    "skin": "Gord",
     "files": 13,
     "bytes": 1649933,
     "source": "ALL RADIANT KITS IOS RED :: GORD RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_GordRed.jpg"
+    "image": "images/ios/RadiantKit_Gord.jpg"
   },
   {
-    "file": "ios/RadiantKit_LaylaRed.zip",
+    "file": "ios/RadiantKit_Layla.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Layla Red",
+    "hero": "RadiantKit",
+    "skin": "Layla",
     "files": 13,
     "bytes": 1583151,
     "source": "ALL RADIANT KITS IOS RED :: LAYLA RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_LaylaRed.jpg"
+    "image": "images/ios/RadiantKit_Layla.jpg"
   },
   {
-    "file": "ios/RadiantKit_LesleyRed.zip",
+    "file": "ios/RadiantKit_Lesley.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Lesley Red",
+    "hero": "RadiantKit",
+    "skin": "Lesley",
     "files": 13,
     "bytes": 1546798,
     "source": "ALL RADIANT KITS IOS RED :: LESLEY RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_LesleyRed.jpg"
+    "image": "images/ios/RadiantKit_Lesley.jpg"
   },
   {
-    "file": "ios/RadiantKit_LunoxRed.zip",
+    "file": "ios/RadiantKit_Lunox.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Lunox Red",
+    "hero": "RadiantKit",
+    "skin": "Lunox",
     "files": 13,
     "bytes": 1504185,
     "source": "ALL RADIANT KITS IOS RED :: LUNOX RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_LunoxRed.jpg"
+    "image": "images/ios/RadiantKit_Lunox.jpg"
   },
   {
-    "file": "ios/RadiantKit_MiyaRed.zip",
+    "file": "ios/RadiantKit_Miya.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Miya Red",
+    "hero": "RadiantKit",
+    "skin": "Miya",
     "files": 2,
     "bytes": 1162024,
     "source": "ALL RADIANT KITS IOS RED :: MIYA RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_MiyaRed.jpg"
+    "image": "images/ios/RadiantKit_Miya.jpg"
   },
   {
-    "file": "ios/RadiantKit_SaberRed.zip",
+    "file": "ios/RadiantKit_Saber.zip",
     "platform": "ios",
-    "hero": "Radiant Kit",
-    "skin": "Saber Red",
+    "hero": "RadiantKit",
+    "skin": "Saber",
     "files": 13,
     "bytes": 1597839,
     "source": "ALL RADIANT KITS IOS RED :: SABER RADIANT KIT IOS RED",
-    "image": "images/ios/RadiantKit_SaberRed.jpg"
+    "image": "images/ios/RadiantKit_Saber.jpg"
   },
   {
     "file": "ios/Ling_Mworld.zip",
@@ -10346,46 +10226,6 @@
     "image": "images/ios/Gusion_MinatoNamikaze.jpg"
   },
   {
-    "file": "android/Selena_CurseOfCinder.zip",
-    "platform": "android",
-    "hero": "Selena",
-    "skin": "CurseOfCinder",
-    "files": 67,
-    "bytes": 12431629,
-    "source": "Selena_Curse_of_Cinder.zip",
-    "image": "images/android/Selena_CurseOfCinder.jpg"
-  },
-  {
-    "file": "ios/Selena_CurseOfCinder.zip",
-    "platform": "ios",
-    "hero": "Selena",
-    "skin": "CurseOfCinder",
-    "files": 66,
-    "bytes": 39370024,
-    "source": "Selena_Curse_of_Cinder.zip",
-    "image": "images/ios/Selena_CurseOfCinder.jpg"
-  },
-  {
-    "file": "android/Selena_SilverboltRaiko.zip",
-    "platform": "android",
-    "hero": "Selena",
-    "skin": "SilverboltRaiko",
-    "files": 70,
-    "bytes": 24106056,
-    "source": "Selena_Silverbolt_Raiko.zip",
-    "image": "images/android/Selena_SilverboltRaiko.jpg"
-  },
-  {
-    "file": "ios/Selena_SilverboltRaiko.zip",
-    "platform": "ios",
-    "hero": "Selena",
-    "skin": "SilverboltRaiko",
-    "files": 69,
-    "bytes": 58766773,
-    "source": "Selena_Silverbolt_Raiko.zip",
-    "image": "images/ios/Selena_SilverboltRaiko.jpg"
-  },
-  {
     "file": "android/Obsidia_ImperatrixArashi.zip",
     "platform": "android",
     "hero": "Obsidia",
@@ -10404,5 +10244,65 @@
     "bytes": 73461468,
     "source": "Obsidia_Imperatrix_Arashi.zip",
     "image": "images/ios/Obsidia_ImperatrixArashi.jpg"
+  },
+  {
+    "file": "android/Selena_SilverboltRaiko.zip",
+    "platform": "android",
+    "hero": "Selena",
+    "skin": "SilverboltRaiko",
+    "files": 86,
+    "bytes": 26415406,
+    "source": "Selena_Silverbolt_Raiko.zip",
+    "image": "images/android/Selena_SilverboltRaiko.jpg"
+  },
+  {
+    "file": "android/Selena_CurseOfCinder.zip",
+    "platform": "android",
+    "hero": "Selena",
+    "skin": "CurseOfCinder",
+    "files": 77,
+    "bytes": 13758888,
+    "source": "Selena_Curse_of_Cinder.zip",
+    "image": "images/android/Selena_CurseOfCinder.jpg"
+  },
+  {
+    "file": "ios/Selena_SilverboltRaiko.zip",
+    "platform": "ios",
+    "hero": "Selena",
+    "skin": "SilverboltRaiko",
+    "files": 85,
+    "bytes": 70921612,
+    "source": "Selena_Silverbolt_Raiko.zip",
+    "image": "images/ios/Selena_SilverboltRaiko.jpg"
+  },
+  {
+    "file": "ios/Selena_CurseOfCinder.zip",
+    "platform": "ios",
+    "hero": "Selena",
+    "skin": "CurseOfCinder",
+    "files": 76,
+    "bytes": 45747717,
+    "source": "Selena_Curse_of_Cinder.zip",
+    "image": "images/ios/Selena_CurseOfCinder.jpg"
+  },
+  {
+    "file": "android/Ling_PhantomCurrent.zip",
+    "platform": "android",
+    "hero": "Ling",
+    "skin": "PhantomCurrent",
+    "files": 77,
+    "bytes": 12440917,
+    "source": "Ling_Phantom_Current.zip",
+    "image": "images/android/Ling_PhantomCurrent.jpg"
+  },
+  {
+    "file": "ios/Ling_PhantomCurrent.zip",
+    "platform": "ios",
+    "hero": "Ling",
+    "skin": "PhantomCurrent",
+    "files": 76,
+    "bytes": 40948850,
+    "source": "Ling_Phantom_Current.zip",
+    "image": "images/ios/Ling_PhantomCurrent.jpg"
   }
 ]

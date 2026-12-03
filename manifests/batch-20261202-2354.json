@@ -1,0 +1,22 @@
+[
+  {
+    "platform": "android",
+    "hero": "Selena",
+    "skin": "CurseOfCinder",
+    "zip_key": "android/zip/Selena_CurseOfCinder.zip",
+    "image_key": "android/images/Selena_CurseOfCinder.jpg",
+    "files": 77,
+    "bytes": 13758888,
+    "source": "Selena_Curse_of_Cinder.zip"
+  },
+  {
+    "platform": "android",
+    "hero": "Selena",
+    "skin": "SilverboltRaiko",
+    "zip_key": "android/zip/Selena_SilverboltRaiko.zip",
+    "image_key": "android/images/Selena_SilverboltRaiko.jpg",
+    "files": 86,
+    "bytes": 26415406,
+    "source": "Selena_Silverbolt_Raiko.zip"
+  }
+]
