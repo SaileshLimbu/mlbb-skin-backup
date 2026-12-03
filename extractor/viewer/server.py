@@ -661,5 +661,18 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"MLBB Skin Extractor on http://127.0.0.1:{PORT}  (device {DEVICE})")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    # PORT is taken (e.g. by Skin Studio)? Use the next free one instead of failing.
+    server = None
+    for port in range(PORT, PORT + 20):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            continue
+    if server is None:
+        sys.exit(f"No free port between {PORT} and {PORT + 19}")
+    url = f"http://127.0.0.1:{server.server_port}"
+    print(f"MLBB Skin Extractor on {url}  (device {DEVICE})", flush=True)
+    if os.environ.get("OPEN_BROWSER"):
+        threading.Timer(0.8, subprocess.run, [["open", url]]).start()
+    server.serve_forever()
