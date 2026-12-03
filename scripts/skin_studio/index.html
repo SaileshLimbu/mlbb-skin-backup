@@ -447,8 +447,8 @@
         <div class="nav" id="flagNav"></div>
       </div>
       <div class="group">
-        <h3>FAQ</h3>
-        <div class="nav" id="faqNav"></div>
+        <div class="nav"><button id="faqBtn">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>FAQ</button></div>
       </div>
     </aside>
 
@@ -1013,11 +1013,6 @@ const FAQ = [
     </dl>` },
 ];
 
-function renderFaqNav() {
-  $("#faqNav").innerHTML = FAQ.map(f => `<button data-faq="${f.id}">
-    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>${esc(f.q)}</button>`).join("");
-}
-
 function openFaq(id) {
   $("#modal").className = "modal faq";
   $("#modal").innerHTML = `
@@ -1352,7 +1347,7 @@ let qTimer;
 $("#q").addEventListener("input", e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value; render(); }, 120); });
 $("#platSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.platform = b.dataset.v; render(); } });
 $("#statusNav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.status = b.dataset.status; state.flag = null; render(); } });
-$("#faqNav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) openFaq(b.dataset.faq); });
+$("#faqBtn").addEventListener("click", () => openFaq());
 $("#flagNav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.flag = state.flag === b.dataset.flag ? null : b.dataset.flag; state.status = "all"; render(); } });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
 $("#refresh").addEventListener("click", () => load(true));
@@ -1423,7 +1418,6 @@ document.addEventListener("keydown", e => {
 });
 setInterval(renderR2, 30000);
 
-renderFaqNav();
 render();
 load();
 pollJobs();
