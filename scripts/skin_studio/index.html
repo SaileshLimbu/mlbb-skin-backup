@@ -454,8 +454,11 @@
   <label title="Upload each skin to R2 right after converting it"><input type="checkbox" id="bulkUploadAfter" checked>then upload</label>
   <button class="btn small primary" data-bulk="upload">Upload</button>
   <button class="btn small" data-bulk="normalize">Normalize</button>
-  <button class="btn small" data-bulk="register">List for DB</button>
+  <button class="btn small" data-bulk="register">Sync to DB</button>
+  <button class="btn small" data-bulk="db_enable">Enable in app</button>
+  <button class="btn small" data-bulk="db_disable">Disable in app</button>
   <button class="btn small danger" data-bulk="delete">Delete local files</button>
+  <button class="btn small danger" data-bulk="remove">Remove everywhere</button>
   <div class="sep"></div>
   <button class="btn small ghost" id="bulkClear">Clear</button>
 </div>
@@ -483,8 +486,11 @@ const STATUS = {
 const FLAGS = {
   needs_ios: { label: "Android without iOS", test: s => s.platform === "android" && s.exists && !s.counterpart,
                icon: '<path d="M12 5v14M5 12h14"/>' },
-  unlisted:  { label: "Not listed for DB", test: s => s.r2_bytes != null && (!s.listed || s.listed_stale),
+  unlisted:  { get label() { return dbOn() ? "Not in database" : "Not listed for DB"; },
+               test: s => s.r2_bytes != null && (dbOn() ? !s.db || s.db.bytes !== s.r2_bytes : !s.listed || s.listed_stale),
                icon: '<path d="M4 6h16M4 12h16M4 18h10"/>' },
+  db_disabled: { label: "Hidden in app", test: s => !!s.db && !s.db.enabled,
+               icon: '<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.4 5.2A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a12.6 12.6 0 0 1-3 4.2M6.2 6.2C4.1 7.6 2.6 9.8 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 4.6-1.2"/>' },
   layout:    { label: "Layout issues", test: s => s.layout && s.layout.length > 0,
                icon: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>' },
   r2_image_only: { label: "Image only on R2", test: s => !!s.r2_image && !s.image,
@@ -498,15 +504,17 @@ const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
-const KIND = { pull_images: "Download images", match_renames: "Match R2 renames", import: "Add skin", convert: "Convert to iOS", upload: "Upload to R2", normalize: "Normalize", register: "List for DB", delete: "Delete local files" };
+const KIND = { pull_images: "Download images", match_renames: "Match R2 renames", import: "Add skin", convert: "Convert to iOS", upload: "Upload to R2", normalize: "Normalize", register: "Sync to DB", delete: "Delete local files", db_enable: "Enable in app", db_disable: "Disable in app", remove: "Remove everywhere" };
+const DB_KINDS = ["db_enable", "db_disable", "remove"];
 
 const PAGE_START = Date.now();
 const state = {
-  items: [], byId: new Map(), r2: null, loaded: false,
+  items: [], byId: new Map(), r2: null, db: null, loaded: false,
   platform: "all", status: "all", flag: null, q: "", sort: "hero",
   selected: new Set(), open: null, jobs: [], seenDone: new Set(), firstJobs: true,
 };
 const $ = s => document.querySelector(s);
+const dbOn = () => !!(state.db && state.db.ok);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pretty = s => String(s).replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
 const mb = b => b == null ? "—" : (b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB");
@@ -529,6 +537,7 @@ async function load(refresh = false) {
     state.items = data.items;
     state.byId = new Map(data.items.map(s => [s.id, s]));
     state.r2 = data.r2;
+    state.db = data.db;
     state.restart = data.restart_needed;
     state.loaded = true;
     for (const id of [...state.selected]) if (!state.byId.has(id)) state.selected.delete(id);
@@ -574,11 +583,17 @@ function render() {
 function renderR2() {
   const pill = $("#r2pill"), r2 = state.r2;
   pill.className = "r2pill " + (r2 ? (r2.ok ? "ok" : "bad") : "");
-  $("#r2text").textContent = !r2 ? "Checking R2…" : r2.ok ? `R2 connected · ${num(r2.objects)} objects · ${ago(r2.fetched_at)}` : "R2 unreachable";
+  const db = state.db;
+  const dbText = !db ? "" : !db.configured ? " · DB sync off" : db.ok ? ` · DB ${num(db.rows)} skins` : " · DB unreachable";
+  $("#r2text").textContent = (!r2 ? "Checking R2…" : r2.ok ? `R2 connected · ${num(r2.objects)} objects · ${ago(r2.fetched_at)}` : "R2 unreachable") + dbText;
+  $("#r2pill").title = !db ? "" : !db.configured
+    ? "Database sync is off. Add NEVERLOSE_API and SKIN_SYNC_TOKEN to mlbb skins/.env (see .env.example) and restart Skin Studio."
+    : `Database: ${db.api}`;
   const restart = state.restart || state.restart === undefined && state.loaded
     ? `<div class="banner" style="border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fde68a"><div><b style="color:#fef3c7">Skin Studio was updated. Restart it to use the new version.</b> Press Ctrl+C in its Terminal window, then open <code>Skin Studio.command</code> again. Until then some actions may fail.</div></div>`
     : "";
-  $("#banner").innerHTML = restart + (r2 && !r2.ok ? `<div class="banner"><div><b>Can't reach the R2 bucket.</b> Upload status below is unknown. rclone said: <code>${esc(r2.error)}</code><br>If the API token changed, run <code>rclone config update r2 access_key_id … secret_access_key …</code> in Terminal, then press Refresh.</div></div>` : "");
+  $("#banner").innerHTML = restart + (r2 && !r2.ok ? `<div class="banner"><div><b>Can't reach the R2 bucket.</b> Upload status below is unknown. rclone said: <code>${esc(r2.error)}</code><br>If the API token changed, run <code>rclone config update r2 access_key_id … secret_access_key …</code> in Terminal, then press Refresh.</div></div>` : "")
+    + (state.db && state.db.configured && !state.db.ok && state.db.error ? `<div class="banner"><div><b>Can't reach the database.</b> App status below is unknown. <code>${esc(state.db.error)}</code><br>Check <code>NEVERLOSE_API</code> and <code>SKIN_SYNC_TOKEN</code> in <code>.env</code> (the token must match the backend's), then press Refresh.</div></div>` : "");
 }
 
 function renderSidebar() {
@@ -612,7 +627,7 @@ function renderStats() {
     stat("Synced with R2", `${pct}%`, `${num(synced)} of ${num(local.length)} local zips`, "var(--ok)", pct) +
     stat("Needs upload", num(needs), "new, changed or missing image", "var(--warn)") +
     stat("Android without iOS", num(needsIos), "can be converted", "var(--android)") +
-    stat("Not listed for DB", num(unlisted), "on R2, no batch manifest", "var(--info)");
+    stat(FLAGS.unlisted.label, num(unlisted), dbOn() ? "on R2, not live in the app" : "on R2, no batch manifest", "var(--info)");
 }
 
 function card(s) {
@@ -658,6 +673,9 @@ function eligible(kind, ids) {
     normalize: items.filter(s => s.exists && s.layout && s.layout.length),
     register: items.filter(s => s.r2_bytes != null),
     delete: items.filter(s => s.exists),
+    db_enable: items.filter(s => s.db && !s.db.enabled),
+    db_disable: items.filter(s => s.db && s.db.enabled),
+    remove: dbOn() ? items.filter(s => s.exists || s.r2_bytes != null || s.db) : [],
   }[kind];
 }
 
@@ -666,6 +684,7 @@ function renderBulk() {
   $("#bulk").classList.toggle("show", n > 0);
   $("#bulkN").textContent = `${num(n)} selected`;
   document.querySelectorAll("[data-bulk]").forEach(b => {
+    b.hidden = DB_KINDS.includes(b.dataset.bulk) && !dbOn();
     const k = eligible(b.dataset.bulk, ids).length;
     b.disabled = k === 0;
     b.textContent = `${KIND[b.dataset.bulk]}${k && k !== n ? ` (${k})` : ""}`;
@@ -694,7 +713,12 @@ function openDrawer(id, animate = true) {
   const r2img = s.r2_image && !s.image
     ? `<span class="warn">On R2, not on this Mac</span> <button class="btn small" data-act="pull_images" style="margin-left:6px">Download</button><br><code>${esc(s.r2_image)}</code>`
     : s.r2_image ? `<span class="ok">On R2</span> <code>${esc(s.r2_image)}</code>` : s.image ? `<span class="bad">Not on R2</span>` : `<span class="warn">No image</span>`;
-  const listed = s.r2_bytes == null ? `<span class="warn">Upload first</span>` : !s.listed ? `<span class="bad">Not in any batch manifest</span>`
+  const listed = dbOn()
+    ? (s.db ? (s.db.enabled ? `<span class="ok">Live in the app</span>` : `<span class="warn">Hidden in the app (disabled)</span>`)
+        + (s.r2_bytes != null && s.db.bytes !== s.r2_bytes ? `<br><span class="warn">Database has the old size, Sync to DB</span>` : "")
+        + (s.db.hero !== s.hero || s.db.skin !== s.skin ? `<br>Shown as <b>${esc(s.db.hero)} · ${esc(s.db.skin)}</b>` : "")
+      : s.r2_bytes == null ? `<span class="warn">Upload first</span>` : `<span class="bad">Not in the database</span>`)
+    : s.r2_bytes == null ? `<span class="warn">Upload first</span>` : !s.listed ? `<span class="bad">Not in any batch manifest</span>`
     : s.listed_stale ? `<span class="warn">Listed, but with old size</span>` : `<span class="ok">Listed</span>`;
   const other = s.counterpart ? state.byId.get(s.counterpart) : null;
   const can = k => eligible(k, [s.id]).length > 0;
@@ -713,10 +737,12 @@ function openDrawer(id, animate = true) {
         ${s.platform === "android" ? `<button class="btn ${other ? "" : "primary"}" data-act="convert" ${can("convert") ? "" : "disabled"}>${other ? "Reconvert to iOS" : "Convert to iOS"}</button>
           <button class="btn" data-act="convert-upload" ${can("convert") ? "" : "disabled"}>Convert + upload</button>` : ""}
         <button class="btn ${s.platform === "ios" || other ? "primary" : ""}" data-act="upload" ${can("upload") ? "" : "disabled"}>${s.r2_bytes == null ? "Upload to R2" : "Re-upload"}</button>
-        <button class="btn" data-act="register" ${can("register") ? "" : "disabled"}>List for DB</button>
+        <button class="btn" data-act="register" ${can("register") ? "" : "disabled"}>${dbOn() ? (s.db ? "Re-sync to DB" : "Add to DB") : "List for DB"}</button>
+        ${dbOn() && s.db ? `<button class="btn" data-act="${s.db.enabled ? "db_disable" : "db_enable"}">${s.db.enabled ? "Hide in app" : "Show in app"}</button>` : ""}
         ${s.layout && s.layout.length ? `<button class="btn wide" data-act="normalize">Normalize layout</button>` : ""}
         ${s.exists ? `<button class="btn ghost" data-act="reveal">Show in Finder</button>
         <button class="btn danger" data-act="delete">Delete local files…</button>` : ""}
+        ${can("remove") ? `<button class="btn danger" data-act="remove">Remove everywhere…</button>` : ""}
       </div>
       <dl>
         <dt>Local zip</dt><dd>${s.exists ? `<code>${esc(s.id)}</code><br>${mb(s.bytes)} · ${s.files ?? "?"} files` : `<span class="warn">Not on this Mac</span>`}</dd>
@@ -807,25 +833,27 @@ function toast(msg, c = "var(--accent)") {
   setTimeout(() => { el.style.transition = "opacity .3s"; el.style.opacity = 0; setTimeout(() => el.remove(), 300); }, 3800);
 }
 
-function confirmDelete(ids) {
-  const items = ids.map(id => state.byId.get(id)).filter(s => s && s.exists);
+function confirmDelete(ids, everywhere = false) {
+  const items = everywhere ? eligible("remove", ids) : ids.map(id => state.byId.get(id)).filter(s => s && s.exists);
   if (!items.length) return;
   const n = items.length;
   const onR2 = items.filter(s => s.r2_bytes != null).length;
-  const needTyped = n > 10;
+  const needTyped = everywhere || n > 10;
   const shown = items.slice(0, 8).map(s => `<b>${esc(s.hero)} · ${esc(pretty(s.skin))}</b> (${s.platform === "ios" ? "iOS" : "Android"})`).join("<br>");
   $("#modal").className = "modal";
   $("#modal").innerHTML = `
     <div class="mhead">
       <div class="micon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></div>
-      <div><h3>Delete local files${n > 1 ? ` of ${num(n)} skins` : ""}?</h3>
-        <div class="msub">The zip${n > 1 ? "s" : ""} and image${n > 1 ? "s" : ""} on this Mac go to the Trash. You can put them back from Finder.</div></div>
+      <div><h3>${everywhere ? "Remove" : "Delete local files of"} ${n > 1 ? `${num(n)} skins` : "this skin"}${everywhere ? " everywhere" : ""}?</h3>
+        <div class="msub">${everywhere
+          ? `The skin${n > 1 ? "s disappear" : " disappears"} from the app: the database row and the R2 zip + image are deleted for good. The files on this Mac go to the Trash.`
+          : `The zip${n > 1 ? "s" : ""} and image${n > 1 ? "s" : ""} on this Mac go to the Trash. You can put them back from Finder.`}</div></div>
     </div>
     <div class="names">${shown}${n > 8 ? `<br>and ${num(n - 8)} more` : ""}</div>
-    ${onR2 ? `<div class="opt" style="cursor:default"><div><b>${onR2 === n ? (n > 1 ? "These skins stay" : "This skin stays") : `${num(onR2)} of these stay`} on R2 and in the app</b>
-      <span>Skin Studio never deletes from R2. To remove a skin from the app, delete it from the backend, which removes the database row and the R2 files together.</span></div></div>` : ""}
+    ${onR2 && !everywhere ? `<div class="opt" style="cursor:default"><div><b>${onR2 === n ? (n > 1 ? "These skins stay" : "This skin stays") : `${num(onR2)} of these stay`} on R2 and in the app</b>
+      <span>${dbOn() ? "To also remove it from the app and R2, use Remove everywhere." : "Skin Studio never deletes from R2. To remove a skin from the app, delete it from the backend, which removes the database row and the R2 files together."}</span></div></div>` : ""}
     ${needTyped ? `<div class="msub" style="margin-top:12px">Type <b>delete</b> to confirm.</div><input class="typed" id="delTyped" autocomplete="off" spellcheck="false">` : ""}
-    <div class="mfoot"><button class="btn" id="delCancel">Cancel</button><button class="btn danger solid" id="delGo">Move to Trash</button></div>`;
+    <div class="mfoot"><button class="btn" id="delCancel">Cancel</button><button class="btn danger solid" id="delGo">${everywhere ? "Remove everywhere" : "Move to Trash"}</button></div>`;
   const go = $("#delGo");
   const update = () => { go.disabled = needTyped && $("#delTyped").value.trim().toLowerCase() !== "delete"; };
   $("#modal").oninput = update;
@@ -833,7 +861,7 @@ function confirmDelete(ids) {
   $("#delCancel").onclick = closeModal;
   go.onclick = () => {
     closeModal();
-    startJob("delete", items.map(s => s.id));
+    startJob(everywhere ? "remove" : "delete", items.map(s => s.id));
   };
   $("#mscrim").classList.add("show");
   setTimeout(() => (needTyped ? $("#delTyped") : $("#delCancel")).focus(), 50);
@@ -1174,6 +1202,7 @@ document.querySelectorAll("[data-bulk]").forEach(b => b.addEventListener("click"
   const kind = b.dataset.bulk;
   const files = eligible(kind, [...state.selected]).map(s => s.id);
   if (kind === "delete") return confirmDelete(files);
+  if (kind === "remove") return confirmDelete(files, true);
   const options = kind === "convert" ? { upload: $("#bulkUploadAfter").checked } : {};
   startJob(kind, files, options);
 }));
@@ -1197,6 +1226,7 @@ $("#drawer").addEventListener("click", e => {
   if (act === "reveal") return api("/api/reveal", { files: [id] }).catch(err => toast(err.message, "var(--bad)"));
   if (act === "convert-upload") return startJob("convert", [id], { upload: true });
   if (act === "delete") return confirmDelete([id]);
+  if (act === "remove") return confirmDelete([id], true);
   startJob(act, [id]);
 });
 $("#actBtn").addEventListener("click", () => $("#activity").classList.toggle("show"));

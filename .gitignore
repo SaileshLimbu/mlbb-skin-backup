@@ -16,3 +16,6 @@ extractor/swap_work/
 extractor/swap_backup/
 extractor/neverlose_debug_build/
 extractor/zips/
+
+# Backend sync secrets
+.env

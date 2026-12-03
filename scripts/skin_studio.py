@@ -7,7 +7,11 @@ jobs from the browser:
   - Convert to iOS   scripts/convert_android_to_ios.py (needs UnityPy 1.25, see the launcher)
   - Upload           zip + image to R2, verified by size, recorded in a batch manifest (docs/skin-upload-manifest.md)
   - Normalize        scripts/normalize_android_zips.py / scripts/normalize_zip_folders.py
-  - List for DB      writes a batch manifest for skins that are already on R2
+  - Sync to DB       writes a batch manifest for skins that are already on R2 and, when the backend is set up
+                     (.env, see below), imports it into the database right away. Upload does the same.
+  - Enable / Disable shows or hides skins in the app (database row only, files stay on R2)
+  - Remove everywhere deletes the database row and the R2 zip + image (through the backend), then moves the
+                     local files to the Trash
   - Add skin         imports a new zip (+ optional image) into android/ or ios/, normalized, into manifest.json
   - Match renames    runs automatically after each R2 listing: a skin renamed on R2 (same platform, hero and
                      byte size, only one candidate) gets the same name locally: zip, image and manifest.json
@@ -18,6 +22,11 @@ jobs from the browser:
 
 Jobs run one at a time in the background, so manifest.json is never written by two jobs at once.
 The server only listens on 127.0.0.1.
+
+Backend (database) sync needs a .env file next to manifest.json (see .env.example):
+    NEVERLOSE_API=https://api.neverlosemods.store
+    SKIN_SYNC_TOKEN=nlss_...      # the same value as SKIN_SYNC_TOKEN on the backend server
+Without it, Skin Studio works as before: batch manifests are copied to the clipboard for the admin panel.
 
 Usage:
     ./"Skin Studio.command"                      # creates .venv with UnityPy on first run, then starts
@@ -37,6 +46,8 @@ import sys
 import threading
 import time
 import traceback
+import urllib.error
+import urllib.request
 import uuid
 import webbrowser
 import zipfile
@@ -113,6 +124,10 @@ class R2Index:
         if self.objects is not None:
             self.objects[key] = size
 
+    def drop(self, key):
+        if self.objects is not None:
+            self.objects.pop(key, None)
+
 
 def rclone_error(stderr):
     lines = [l for l in stderr.strip().splitlines() if l.strip()]
@@ -144,7 +159,93 @@ def rclone_size(key):
     return found[0]["Size"] if found else None
 
 
+def rclone_delete(key):
+    out = subprocess.run(["rclone", "deletefile", f"{BUCKET}/{key}"], capture_output=True, text=True, timeout=120)
+    if out.returncode and "not found" not in out.stderr.lower():
+        raise RuntimeError(rclone_error(out.stderr))
+
+
 r2 = R2Index()
+
+
+# ---------------------------------------------------------------- backend (database)
+
+def read_env_file(path):
+    """KEY=VALUE lines of a .env file (no shell syntax). Environment variables win over the file."""
+    values = {}
+    try:
+        for line in Path(path).read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, value = line.partition("=")
+                values[key.strip()] = value.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return {**values, **{k: v for k, v in os.environ.items() if k in ("NEVERLOSE_API", "SKIN_SYNC_TOKEN")}}
+
+
+class Backend:
+    """The skins table on the NeverLose backend (/admin/v1/skins), reached with SKIN_SYNC_TOKEN.
+    Keeps a cached copy of every row: zip_key -> row."""
+
+    def __init__(self):
+        cfg = read_env_file(ROOT / ".env")
+        self.base = (cfg.get("NEVERLOSE_API") or "https://api.neverlosemods.store").rstrip("/")
+        self.token = cfg.get("SKIN_SYNC_TOKEN", "")
+        self.rows = None
+        self.error = None if self.configured else "not set up"
+        self.fetched_at = None
+        self._lock = threading.Lock()
+
+    @property
+    def configured(self):
+        return self.token.startswith("nlss_")
+
+    def call(self, method, path="", body=None):
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(f"{self.base}/admin/v1/skins{path}", data=data, method=method, headers={
+            "Authorization": f"Bearer {self.token}", "Content-Type": "application/json", "User-Agent": "SkinStudio/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as res:
+                return json.loads(res.read() or b"{}")
+        except urllib.error.HTTPError as exc:
+            try:
+                err = json.loads(exc.read() or b"{}")
+            except ValueError:
+                err = {}
+            raise RuntimeError(f"backend said HTTP {exc.code}: {err.get('message') or err.get('error') or exc.reason}")
+        except urllib.error.URLError as exc:
+            raise RuntimeError(f"can't reach {self.base}: {exc.reason}")
+
+    def refresh(self):
+        if not self.configured:
+            return
+        with self._lock:
+            try:
+                rows, page = {}, 1
+                while True:
+                    res = self.call("GET", f"?page={page}&page_size=200")
+                    for r in res["skins"]:
+                        rows[r["zipKey"]] = {"id": r["id"], "hero": r["hero"], "skin": r["skin"], "enabled": r["enabled"],
+                                             "bytes": r["bytes"], "files": r["files"], "image_key": r["imageKey"]}
+                    if page >= res.get("total_pages", 1):
+                        break
+                    page += 1
+                self.rows = rows
+                self.error = None
+            except Exception as exc:
+                self.error = str(exc)
+            self.fetched_at = time.time()
+
+    def ensure(self):
+        if self.configured and self.fetched_at is None:
+            self.refresh()
+
+    def get(self, zip_key):
+        return (self.rows or {}).get(zip_key)
+
+
+backend = Backend()
 
 
 # ---------------------------------------------------------------- local library
@@ -317,6 +418,7 @@ def inventory():
             "listed_stale": zip_key in listed and r2_bytes is not None and listed[zip_key] != r2_bytes,
             "counterpart": counterpart if os.path.exists(counterpart) or by_file.get(counterpart) else None,
             "source": (entry or {}).get("source", ""),
+            "db": backend.get(zip_key),
         })
     return {
         "items": items,
@@ -326,6 +428,14 @@ def inventory():
             "error": r2.error,
             "objects": len(r2.objects or {}),
             "fetched_at": r2.fetched_at,
+        },
+        "db": {
+            "configured": backend.configured,
+            "ok": backend.configured and backend.error is None and backend.rows is not None,
+            "error": backend.error,
+            "rows": len(backend.rows or {}),
+            "fetched_at": backend.fetched_at,
+            "api": backend.base,
         },
     }
 
@@ -365,7 +475,9 @@ work_queue = queue.Queue()
 # Held while a job runs, so a manifest.json edited in the page is never saved in the middle of a job.
 job_lock = threading.Lock()
 KIND_NAMES = {"pull_images": "Download images", "match_renames": "Match R2 renames", "import": "Add skin", "convert": "Convert to iOS", "upload": "Upload to R2",
-              "normalize": "Normalize", "register": "List for DB", "delete": "Delete local files"}
+              "normalize": "Normalize", "register": "Sync to DB", "delete": "Delete local files",
+              "db_enable": "Enable in app", "db_disable": "Disable in app", "remove": "Remove everywhere"}
+DB_KINDS = ("db_enable", "db_disable", "remove")
 
 
 def manifest_entry(m, f):
@@ -397,6 +509,34 @@ def write_batch(job, entries):
     job.batch = path
     job.write(f"Batch manifest: {path} ({len(entries)} entr{'y' if len(entries) == 1 else 'ies'})")
     return path
+
+
+def publish_batch(job, entries):
+    """Writes the batch manifest, then imports it into the database (or, without a backend set up, copies it to
+    the clipboard for the admin panel). A skin whose import fails counts as failed."""
+    if not write_batch(job, entries):
+        return
+    if not backend.configured:
+        copy_to_clipboard(job, json.dumps(entries, indent=2))
+        job.write("Backend sync is not set up (.env), paste the JSON in the admin panel")
+        return
+    job.write(f"Importing {len(entries)} skin(s) into the database")
+    try:
+        res = backend.call("POST", "/import", {"entries": entries})
+    except Exception as exc:
+        job.failed += len(entries)
+        job.ok = max(0, job.ok - len(entries))
+        job.write(f"   database import FAILED: {exc}")
+        job.write(f"   the batch manifest is saved, use Sync to DB to try again")
+        return
+    for r in res["results"]:
+        what = {"new": "added to the app", "update": "updated (" + ", ".join(r.get("changes") or []) + ")",
+                "unchanged": "already up to date"}.get(r["status"], f"FAILED: {r.get('error')}")
+        job.write(f"   DB {r['platform']}/{r['hero']}_{r['skin']}: {what}")
+        if r["status"] == "error":
+            job.failed += 1
+            job.ok = max(0, job.ok - 1)
+    backend.refresh()
 
 
 def batch_entry(entry, zip_key, image_key, files, size):
@@ -456,8 +596,7 @@ def run_upload(job, files=None, start=0.0, span=100.0):
         except Exception as exc:
             job.failed += 1
             job.write(f"   FAILED {f}: {exc}")
-    if write_batch(job, entries):
-        copy_to_clipboard(job, json.dumps(entries, indent=2))
+    publish_batch(job, entries)
     return entries
 
 
@@ -543,8 +682,7 @@ def run_register(job):
         except Exception as exc:
             job.failed += 1
             job.write(f"   FAILED {f}: {exc}")
-    if write_batch(job, entries):
-        copy_to_clipboard(job, json.dumps(entries, indent=2))
+    publish_batch(job, entries)
 
 
 def copy_to_clipboard(job, text):
@@ -564,30 +702,87 @@ def move_to_trash(path):
 
 
 def run_delete(job):
-    """Moves local files to the Trash. Skins are never deleted from R2 here: the backend does that together with
-    the database row, otherwise the app would keep listing a skin whose files are gone."""
+    """Moves local files to the Trash. This job never deletes from R2: Remove everywhere does, through the
+    backend, together with the database row, otherwise the app would keep listing a skin whose files are gone."""
+    for i, f in enumerate(job.files):
+        job.current = f
+        job.percent = 100.0 * i / max(len(job.files), 1)
+        job.write(f"Removing local files of {f}")
+        try:
+            delete_local(job, f)
+            job.ok += 1
+        except Exception as exc:
+            job.failed += 1
+            job.write(f"   FAILED {f}: {exc}")
+
+
+def delete_local(job, f):
+    """Trash the local zip + image; drop the manifest.json entry once the zip is no longer on R2."""
+    platform, name = f.split("/", 1)
+    stem = name[:-4]
+    m = load_manifest()
+    entry = next((e for e in m if e["file"] == f), None)
+    moved = 0
+    for local in (f, local_image(platform, stem, entry)):
+        if local and os.path.exists(local):
+            move_to_trash(local)
+            moved += 1
+            job.write(f"   moved {local} to the Trash")
+    if not moved:
+        job.write("   no local files")
+    if entry is not None and rclone_size(f"{platform}/zip/{name}") is None:
+        save_manifest([e for e in m if e["file"] != f])
+        job.write("   removed from manifest.json")
+    elif entry is not None:
+        job.write("   kept in manifest.json: the skin is still on R2 (use Remove everywhere)")
+
+
+def run_db_enabled(job, enabled):
     for i, f in enumerate(job.files):
         job.current = f
         job.percent = 100.0 * i / max(len(job.files), 1)
         platform, name = f.split("/", 1)
-        stem = name[:-4]
-        job.write(f"Removing local files of {f}")
         try:
-            m = load_manifest()
-            entry = next((e for e in m if e["file"] == f), None)
-            moved = 0
-            for local in (f, local_image(platform, stem, entry)):
-                if local and os.path.exists(local):
-                    move_to_trash(local)
-                    moved += 1
-                    job.write(f"   moved {local} to the Trash")
-            if not moved:
-                job.write("   no local files")
-            if entry is not None and rclone_size(f"{platform}/zip/{name}") is None:
-                save_manifest([e for e in m if e["file"] != f])
-                job.write("   removed from manifest.json")
-            elif entry is not None:
-                job.write("   kept in manifest.json: the skin is still on R2 (delete it from the backend)")
+            row = backend.get(f"{platform}/zip/{name}")
+            if row is None:
+                raise RuntimeError("not in the database, Sync to DB first")
+            if row["enabled"] == enabled:
+                job.write(f"{f}: already {'enabled' if enabled else 'disabled'}")
+            else:
+                backend.call("PATCH", f"/{row['id']}", {"enabled": enabled})
+                row["enabled"] = enabled
+                job.write(f"{f}: {'enabled, now shown in the app' if enabled else 'disabled, hidden from the app'}")
+            job.ok += 1
+        except Exception as exc:
+            job.failed += 1
+            job.write(f"   FAILED {f}: {exc}")
+
+
+def run_remove(job):
+    """Deletes a skin everywhere: the database row and its R2 files (the backend deletes both), R2 files that have
+    no row (deleted here with rclone), then the local zip + image and the manifest.json entry."""
+    for i, f in enumerate(job.files):
+        job.current = f
+        job.percent = 100.0 * i / max(len(job.files), 1)
+        platform, name = f.split("/", 1)
+        stem, zip_key = name[:-4], f"{platform}/zip/{name}"
+        job.write(f"Removing {f} everywhere")
+        try:
+            row = backend.get(zip_key)
+            if row is not None:
+                backend.call("DELETE", f"/{row['id']}")
+                backend.rows.pop(zip_key, None)
+                job.write("   deleted the database row and its R2 files (backend)")
+                r2.drop(zip_key)
+                if row.get("image_key"):
+                    r2.drop(row["image_key"])
+            # Whatever is still on R2 (no row, or an image the row didn't point at).
+            for key in [zip_key] + [f"{platform}/images/{stem}{ext}" for ext in IMAGE_EXTS]:
+                if r2.get(key) is not None:
+                    rclone_delete(key)
+                    r2.drop(key)
+                    job.write(f"   deleted {key} from R2")
+            delete_local(job, f)
             job.ok += 1
         except Exception as exc:
             job.failed += 1
@@ -832,6 +1027,9 @@ RUNNERS = {
     "import": run_import,
     "convert": run_convert, "upload": run_upload, "normalize": run_normalize, "register": run_register,
     "delete": run_delete,
+    "db_enable": lambda job: run_db_enabled(job, True),
+    "db_disable": lambda job: run_db_enabled(job, False),
+    "remove": run_remove,
 }
 
 
@@ -961,10 +1159,12 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/skins":
             if "refresh" in parse_qs(url.query):
                 r2.refresh()
+                backend.refresh()
                 queue_rename_sync()
                 queue_image_sync()
             else:
                 r2.ensure()
+                backend.ensure()
             return self.send_json(inventory())
         if url.path == "/api/jobs":
             return self.send_json([j.to_json() for j in reversed(jobs[-30:])])
@@ -1003,6 +1203,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"error": "unknown job or no files"}, 400)
             if kind == "convert" and any(not f.startswith("android/") for f in files):
                 return self.send_json({"error": "only Android zips can be converted"}, 400)
+            if kind in DB_KINDS and not backend.configured:
+                return self.send_json({"error": "backend sync is not set up: add SKIN_SYNC_TOKEN to .env and restart"}, 400)
             job = Job(kind, files, body.get("options") or {})
             jobs.append(job)
             work_queue.put(job)
@@ -1030,7 +1232,7 @@ def main():
         sys.exit(f"No free port between {args.port} and {args.port + 19}")
 
     threading.Thread(target=worker, daemon=True).start()
-    threading.Thread(target=lambda: (r2.ensure(), queue_rename_sync(), queue_image_sync()), daemon=True).start()
+    threading.Thread(target=lambda: (r2.ensure(), backend.ensure(), queue_rename_sync(), queue_image_sync()), daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
     print(f"Skin Studio running at {url}  (Ctrl+C to stop)", flush=True)
     if not args.no_browser:
