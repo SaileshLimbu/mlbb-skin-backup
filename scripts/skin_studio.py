@@ -40,6 +40,7 @@ import os
 import queue
 import re
 import shutil
+import ssl
 import subprocess
 import tempfile
 import sys
@@ -184,6 +185,18 @@ def read_env_file(path):
     return {**values, **{k: v for k, v in os.environ.items() if k in ("NEVERLOSE_API", "SKIN_SYNC_TOKEN")}}
 
 
+def tls_context():
+    """python.org's Python ships without CA certificates until "Install Certificates.command" is run. Fall back to
+    the certificates macOS itself uses, so HTTPS to the backend works either way."""
+    ctx = ssl.create_default_context()
+    if not ctx.get_ca_certs() and os.path.exists("/etc/ssl/cert.pem"):
+        ctx.load_verify_locations("/etc/ssl/cert.pem")
+    return ctx
+
+
+TLS = tls_context()
+
+
 class Backend:
     """The skins table on the NeverLose backend (/admin/v1/skins), reached with SKIN_SYNC_TOKEN.
     Keeps a cached copy of every row: zip_key -> row."""
@@ -206,7 +219,7 @@ class Backend:
         req = urllib.request.Request(f"{self.base}/admin/v1/skins{path}", data=data, method=method, headers={
             "Authorization": f"Bearer {self.token}", "Content-Type": "application/json", "User-Agent": "SkinStudio/1.0"})
         try:
-            with urllib.request.urlopen(req, timeout=120) as res:
+            with urllib.request.urlopen(req, timeout=120, context=TLS) as res:
                 return json.loads(res.read() or b"{}")
         except urllib.error.HTTPError as exc:
             try:
