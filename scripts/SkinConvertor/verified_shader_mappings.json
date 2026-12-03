@@ -1,0 +1,72 @@
+{
+  "path_id_mappings": {
+    "-6323308603036859518": 4275798749324902144,
+    "373315258768871810": -261248505249825764,
+    "200": -7218962985553029266,
+    "7691301585264753632": 6491951137027325349,
+    "1884418284928077161": -5386992907914448889,
+    "5306342077481828470": -383965082494822098,
+    "4006565038962618944": -383965082494822098,
+    "5621595196522413292": -383965082494822098
+  },
+  "embedded_shader_name_mappings": {
+    "Custom/ToonShadowWithBlobOption_Fixed": 3758148330624623551,
+    "Mobile/Diffuse": -383965082494822098,
+    "Mobile/VertexLit": -383965082494822098
+  },
+  "external_shader_mappings": {
+    "7691301585264753632": {
+      "path_id": -7274370012013057194,
+      "name": "PVP scene water",
+      "cab_uri": "archive:/cab-c51a95c1f896c430e497cc777a3c7df1/cab-c51a95c1f896c430e497cc777a3c7df1"
+    },
+    "1884418284928077161": {
+      "path_id": 920507477655439676,
+      "name": "PVP scene grass",
+      "cab_uri": "archive:/cab-c51a95c1f896c430e497cc777a3c7df1/cab-c51a95c1f896c430e497cc777a3c7df1"
+    },
+    "5306342077481828470": {
+      "path_id": 920507477655439676,
+      "name": "PVP Scene_03_Grass balanced shader",
+      "cab_uri": "archive:/cab-c51a95c1f896c430e497cc777a3c7df1/cab-c51a95c1f896c430e497cc777a3c7df1"
+    },
+    "4006565038962618944": {
+      "path_id": 920507477655439676,
+      "name": "PVP Scene_03_Grass balanced shader",
+      "cab_uri": "archive:/cab-c51a95c1f896c430e497cc777a3c7df1/cab-c51a95c1f896c430e497cc777a3c7df1"
+    },
+    "5621595196522413292": {
+      "path_id": 920507477655439676,
+      "name": "PVP Scene_03_Grass balanced shader",
+      "cab_uri": "archive:/cab-c51a95c1f896c430e497cc777a3c7df1/cab-c51a95c1f896c430e497cc777a3c7df1"
+    }
+  },
+  "material_shader_overrides": {
+    "Scene_03_jidi": {
+      "path_id": 920507477655439676,
+      "name": "PVP Scene_03_Grass balanced shader",
+      "cab_uri": "archive:/cab-c51a95c1f896c430e497cc777a3c7df1/cab-c51a95c1f896c430e497cc777a3c7df1"
+    },
+    "Scene_03_stone_03": {
+      "path_id": 920507477655439676,
+      "name": "PVP Scene_03_Grass balanced shader",
+      "cab_uri": "archive:/cab-c51a95c1f896c430e497cc777a3c7df1/cab-c51a95c1f896c430e497cc777a3c7df1"
+    },
+    "Scene_Grass_low01": {
+      "path_id": 920507477655439676,
+      "name": "PVP Scene_03_Grass balanced shader",
+      "cab_uri": "archive:/cab-c51a95c1f896c430e497cc777a3c7df1/cab-c51a95c1f896c430e497cc777a3c7df1"
+    }
+  },
+  "shared_cab_mappings": {
+    "archive:/cab-106edcef9f34034090ab46fe3702a711/cab-106edcef9f34034090ab46fe3702a711": "archive:/cab-608f59627a2c0d5a4c26458350244642/cab-608f59627a2c0d5a4c26458350244642",
+    "archive:/cab-35e31cf607a03837cd0eebf70d935fc3/cab-35e31cf607a03837cd0eebf70d935fc3": "archive:/cab-21efd58393ee665e4b2cd8f16ecd945e/cab-21efd58393ee665e4b2cd8f16ecd945e",
+    "archive:/cab-47906dd46a5d283b29e4ad8191f6f5e3/cab-47906dd46a5d283b29e4ad8191f6f5e3": "archive:/cab-29a170dbd7fa884f3f7650f270e4f6f1/cab-29a170dbd7fa884f3f7650f270e4f6f1",
+    "archive:/cab-5f26fc3129a78f73abb063d831f1b182/cab-5f26fc3129a78f73abb063d831f1b182": "archive:/cab-1e47521cacd95ab7d22feb2afed22e90/cab-1e47521cacd95ab7d22feb2afed22e90",
+    "archive:/cab-7afdd53c75d2d48496b2e0c40f6d9cb2/cab-7afdd53c75d2d48496b2e0c40f6d9cb2": "archive:/cab-e24d664a82ff06ce4e3ecf02c2cd88ca/cab-e24d664a82ff06ce4e3ecf02c2cd88ca",
+    "archive:/cab-7b2a9984cf339e2f66d7322b293afc6b/cab-7b2a9984cf339e2f66d7322b293afc6b": "archive:/cab-a587695b23aa646b1c0da24e6e8afd8c/cab-a587695b23aa646b1c0da24e6e8afd8c"
+  },
+  "android_shader_cabs": [
+    "archive:/cab-f2f459222c9238e5954e6e42f2874ba6/cab-f2f459222c9238e5954e6e42f2874ba6"
+  ]
+}

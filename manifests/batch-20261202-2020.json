@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "android",
+    "hero": "Beatrix",
+    "skin": "SkyForceMaverick",
+    "zip_key": "android/zip/Beatrix_SkyForceMaverick.zip",
+    "image_key": "android/images/Beatrix_SkyForceMaverick.jpg",
+    "files": 127,
+    "bytes": 12312030,
+    "source": "Beatrix_Sky_Force_Maverick.zip"
+  }
+]

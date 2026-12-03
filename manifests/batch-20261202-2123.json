@@ -1,0 +1,22 @@
+[
+  {
+    "platform": "android",
+    "hero": "Kimmy",
+    "skin": "StarboundSentry",
+    "zip_key": "android/zip/Kimmy_StarboundSentry.zip",
+    "image_key": "android/images/Kimmy_StarboundSentry.jpg",
+    "files": 71,
+    "bytes": 12170957,
+    "source": "Kimmy_Starbound_Sentry.zip"
+  },
+  {
+    "platform": "ios",
+    "hero": "Kimmy",
+    "skin": "StarboundSentry",
+    "zip_key": "ios/zip/Kimmy_StarboundSentry.zip",
+    "image_key": "ios/images/Kimmy_StarboundSentry.jpg",
+    "files": 70,
+    "bytes": 45289338,
+    "source": "Kimmy_Starbound_Sentry.zip"
+  }
+]

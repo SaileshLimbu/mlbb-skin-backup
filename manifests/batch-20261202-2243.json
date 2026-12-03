@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "ios",
+    "hero": "Selena",
+    "skin": "CurseOfCinder",
+    "zip_key": "ios/zip/Selena_CurseOfCinder.zip",
+    "image_key": "ios/images/Selena_CurseOfCinder.jpg",
+    "files": 66,
+    "bytes": 39370024,
+    "source": "Selena_Curse_of_Cinder.zip"
+  }
+]

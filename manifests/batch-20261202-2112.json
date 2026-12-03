@@ -1,0 +1,13 @@
+[
+  {
+    "platform": "android",
+    "hero": "Kimmy",
+    "skin": "FirstOrderJetTrooper",
+    "zip_key": "android/zip/Kimmy_FirstOrderJetTrooper.zip",
+    "image_key": "android/images/Kimmy_FirstOrderJetTrooper.jpg",
+    "files": 74,
+    "bytes": 6301650,
+    "source": "Kimmy_First_Order_Jet_Trooper.zip"
+  }
+]
+ /Users/sailesh/Projects/android/mlbb skins/manifests/batch-20261202-2113.json

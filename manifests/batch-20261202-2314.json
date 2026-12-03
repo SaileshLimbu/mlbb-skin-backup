@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "ios",
+    "hero": "Obsidia",
+    "skin": "ImperatrixArashi",
+    "zip_key": "ios/zip/Obsidia_ImperatrixArashi.zip",
+    "image_key": "ios/images/Obsidia_ImperatrixArashi.jpg",
+    "files": 79,
+    "bytes": 73461468,
+    "source": "Obsidia_Imperatrix_Arashi.zip"
+  }
+]

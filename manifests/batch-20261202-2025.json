@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "android",
+    "hero": "Chou",
+    "skin": "KenOutfit2",
+    "zip_key": "android/zip/Chou_KenOutfit2.zip",
+    "image_key": "android/images/Chou_KenOutfit2.jpg",
+    "files": 57,
+    "bytes": 14374082,
+    "source": "Chou_Ken_Outfit_2.zip"
+  }
+]

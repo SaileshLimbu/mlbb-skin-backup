@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "ios",
+    "hero": "Kimmy",
+    "skin": "FirstOrderJetTrooper",
+    "zip_key": "ios/zip/Kimmy_FirstOrderJetTrooper.zip",
+    "image_key": "ios/images/Kimmy_FirstOrderJetTrooper.jpg",
+    "files": 73,
+    "bytes": 18392668,
+    "source": "Kimmy_First_Order_Jet_Trooper.zip"
+  }
+]

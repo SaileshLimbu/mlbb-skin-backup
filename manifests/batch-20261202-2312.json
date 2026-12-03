@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "android",
+    "hero": "Obsidia",
+    "skin": "ImperatrixArashi",
+    "zip_key": "android/zip/Obsidia_ImperatrixArashi.zip",
+    "image_key": "android/images/Obsidia_ImperatrixArashi.jpg",
+    "files": 80,
+    "bytes": 34626065,
+    "source": "Obsidia_Imperatrix_Arashi.zip"
+  }
+]

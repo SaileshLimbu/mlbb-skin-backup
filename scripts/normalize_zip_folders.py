@@ -6,7 +6,7 @@ Normalizes skin zips to one layout, the same one Alpha_Legend.zip already uses:
     <Zip_Name>/Audio/...
     <Zip_Name>/UI/...
 
-Fixes applied to each zip in ios/ and android/:
+Fixes applied to each zip in ios/ (Android zips use the game layout instead: see normalize_android_zips.py):
   1. Root layout: a zip with Art/, Audio/ or UI/ at the top level gets them wrapped in a folder named after
      the zip. Other top-level items (e.g. "Document/") are removed, since they are not skin content.
   2. Stray "ios" folder in the middle of a path ("UI/ios/Hero081.unity3d") is removed, merging its contents
@@ -14,7 +14,7 @@ Fixes applied to each zip in ios/ and android/:
   3. Junk entries are removed: hidden files and folders (.DS_Store, ".[ Free Script ... ]") and __MACOSX.
 
 Usage:
-    python3 scripts/normalize_zip_folders.py              # fix every zip in ios/ and android/
+    python3 scripts/normalize_zip_folders.py              # fix every zip in ios/
     python3 scripts/normalize_zip_folders.py path/to.zip  # fix specific zip(s) only
     python3 scripts/normalize_zip_folders.py --check       # only report which zips need fixing, change nothing
 """
@@ -148,7 +148,7 @@ def main():
     if args:
         candidates = args
     else:
-        candidates = sorted(glob.glob("ios/*.zip") + glob.glob("android/*.zip"))
+        candidates = sorted(glob.glob("ios/*.zip"))
 
     to_fix = [(p, reasons(p)) for p in candidates]
     to_fix = [(p, r) for p, r in to_fix if r]
