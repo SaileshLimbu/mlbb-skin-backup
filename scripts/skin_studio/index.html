@@ -396,6 +396,9 @@
     <button class="btn primary" id="addBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add skin
     </button>
+    <button class="btn" id="extractorBtn" title="Pull skins from the phone and build zips (opens in a new tab)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Open Extractor
+    </button>
     <button class="btn" id="manifestBtn" title="Edit manifest.json">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/></svg>Manifest
     </button>
@@ -1191,6 +1194,18 @@ $("#sort").addEventListener("change", e => { state.sort = e.target.value; render
 $("#refresh").addEventListener("click", () => load(true));
 $("#addBtn").addEventListener("click", () => openAdd());
 $("#manifestBtn").addEventListener("click", () => openManifest());
+$("#extractorBtn").addEventListener("click", async () => {
+  // Open the tab now, while the click still counts, or the browser blocks it as a popup.
+  const win = window.open("", "_blank");
+  if (win) win.document.write('<body style="background:#0b0d12;color:#9aa3b2;font:14px system-ui;padding:24px">Starting the Extractor…</body>');
+  try {
+    const { url } = await api("/api/extractor", {});
+    if (win) win.location.href = url; else window.open(url, "_blank");
+  } catch (e) {
+    if (win) win.close();
+    toast("Couldn't open the Extractor: " + e.message, "var(--bad)");
+  }
+});
 $("#selAll").addEventListener("click", () => {
   const ids = (state.visible || []).map(s => s.id);
   const allOn = ids.length && ids.every(id => state.selected.has(id));

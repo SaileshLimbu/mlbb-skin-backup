@@ -673,6 +673,10 @@ if __name__ == "__main__":
         sys.exit(f"No free port between {PORT} and {PORT + 19}")
     url = f"http://127.0.0.1:{server.server_port}"
     print(f"MLBB Skin Extractor on {url}  (device {DEVICE})", flush=True)
+    # Lets Skin Studio's "Open Extractor" button find this viewer instead of starting a second one.
+    os.makedirs(CACHE, exist_ok=True)
+    with open(os.path.join(CACHE, "viewer.json"), "w") as f:
+        json.dump({"pid": os.getpid(), "url": url}, f)
     if os.environ.get("OPEN_BROWSER"):
         threading.Timer(0.8, subprocess.run, [["open", url]]).start()
     server.serve_forever()

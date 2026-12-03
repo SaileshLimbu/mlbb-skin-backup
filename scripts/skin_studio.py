@@ -17,6 +17,7 @@ jobs from the browser:
                      byte size, only one candidate) gets the same name locally: zip, image and manifest.json
   - Download images  runs automatically after each R2 listing: images on R2 that are missing locally are
                      downloaded into images/<platform>/ (local images are never overwritten)
+  - Open Extractor   starts the Extractor viewer (extractor/viewer/server.py) if it isn't running and opens it
   - Delete           moves the local zip + image to the macOS Trash (never touches R2: the backend deletes
                      skins together with their database row)
 
@@ -261,6 +262,49 @@ class Backend:
 
 
 backend = Backend()
+
+
+# ---------------------------------------------------------------- Extractor viewer
+
+EXTRACTOR = ROOT / "extractor"
+EXTRACTOR_STATE = EXTRACTOR / ".cache" / "viewer.json"  # written by the viewer once it listens
+EXTRACTOR_LOG = EXTRACTOR / ".cache" / "viewer.log"
+extractor_lock = threading.Lock()
+
+
+def running_extractor():
+    """URL of the Extractor viewer if one is running (started here or with Extractor.command), else None."""
+    try:
+        info = json.loads(EXTRACTOR_STATE.read_text())
+        os.kill(int(info["pid"]), 0)
+        with urllib.request.urlopen(info["url"] + "/", timeout=3) as res:
+            return info["url"] if res.status == 200 else None
+    except Exception:
+        return None
+
+
+def start_extractor():
+    """Returns the Extractor viewer's URL, starting it first when needed (from the same .venv, port 8766 or the
+    next free one). It runs in this Terminal's process group, so Ctrl+C on Skin Studio stops it too."""
+    with extractor_lock:
+        url = running_extractor()
+        if url:
+            return url
+        EXTRACTOR_LOG.parent.mkdir(parents=True, exist_ok=True)
+        EXTRACTOR_STATE.unlink(missing_ok=True)
+        log = open(EXTRACTOR_LOG, "w")
+        proc = subprocess.Popen([sys.executable, "-u", "viewer/server.py"], cwd=EXTRACTOR, stdout=log,
+                                stderr=subprocess.STDOUT, env={**os.environ, "PORT": os.environ.get("EXTRACTOR_PORT", "8766")})
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            if proc.poll() is not None:
+                tail = EXTRACTOR_LOG.read_text().strip().splitlines()[-1:] or ["no output"]
+                raise RuntimeError(f"the Extractor stopped: {tail[0]} (log: {EXTRACTOR_LOG.relative_to(ROOT)})")
+            url = running_extractor()
+            if url:
+                return url
+            time.sleep(0.3)
+        raise RuntimeError(f"the Extractor didn't start in 30 seconds (log: {EXTRACTOR_LOG.relative_to(ROOT)})")
 
 
 # ---------------------------------------------------------------- local library
@@ -1208,6 +1252,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.start_import(body)
         if url.path == "/api/manifest":
             return self.save_manifest_text(body)
+        if url.path == "/api/extractor":
+            try:
+                return self.send_json({"url": start_extractor()})
+            except Exception as exc:
+                return self.send_json({"error": str(exc)}, 500)
         files = body.get("files") or []
         if not isinstance(files, list) or not all(isinstance(f, str) and ZIP_PATH.match(f) for f in files):
             return self.send_json({"error": "files must be android/X.zip or ios/X.zip paths"}, 400)
