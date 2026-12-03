@@ -3,3 +3,16 @@ __pycache__/
 *.pyc
 .DS_Store
 manifest.json.tmp
+
+# Skin zips are build output: they live on this Mac and on R2, never in git.
+*.zip
+*.z[0-9][0-9]
+
+# Extractor working data (pulled game files, swap backups, build trees, debug build)
+extractor/.build/
+extractor/.cache/
+extractor/skins/
+extractor/swap_work/
+extractor/swap_backup/
+extractor/neverlose_debug_build/
+extractor/zips/

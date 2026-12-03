@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MLBB Skin Extractor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #0d1016; --panel: #151a23; --panel2: #1b212c; --line: #252c39; --line2: #313a4a;
+    --text: #e7eaf0; --muted: #8b94a7; --dim: #5d6679;
+    --accent: #6aa8ff; --accent-bg: rgba(106,168,255,.12);
+    --ok: #4fc98a; --ok-bg: rgba(79,201,138,.12); --warn: #e0a34a; --warn-bg: rgba(224,163,74,.12);
+    --bad: #e06464; --bad-bg: rgba(224,100,100,.12);
+    --q6: #ffcf6b; --q5: #c79bff; --q4: #6aa8ff; --q3: #4fc98a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  button, input, select { font: inherit; color: var(--text); }
+
+  /* toolbar */
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(13,16,22,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 20px; }
+  .brand { font-weight: 650; font-size: 15px; margin-right: 6px; letter-spacing: .2px; }
+  .brand small { color: var(--dim); font-weight: 400; margin-left: 6px; }
+  .field { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none; }
+  .field:focus { border-color: var(--accent); }
+  .search { width: 260px; max-width: 100%; }
+  .btn { background: var(--panel2); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.primary { background: var(--accent-bg); border-color: rgba(106,168,255,.45); color: #cfe2ff; }
+  .btn.danger { background: var(--bad-bg); border-color: rgba(224,100,100,.45); color: #ffd0d0; }
+  .btn.sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; cursor: pointer; user-select: none; padding: 4px 2px; }
+  .toggle input { accent-color: var(--accent); }
+  .stats { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+
+  /* swaps panel */
+  .swaps { padding: 0 20px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .swaps:empty { display: none; }
+  .swap { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 7px 10px; }
+  .swap.running { border-color: rgba(224,163,74,.5); }
+  .swap.error { border-color: rgba(224,100,100,.5); }
+  .swap .thumb { width: 26px; height: 42px; border-radius: 4px; object-fit: cover; background: var(--panel2); flex: none; }
+  .swap .txt { min-width: 0; flex: 1; }
+  .swap .ttl { font-weight: 600; font-size: 13px; }
+  .swap .ttl .arrow { color: var(--dim); margin: 0 6px; }
+  .swap .line { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .swap.running .line { color: var(--warn); }
+  .swap.error .line { color: var(--bad); }
+  .spin { width: 14px; height: 14px; border: 2px solid var(--warn); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* hero sections */
+  main { padding: 6px 20px 60px; }
+  section.hero { margin-top: 16px; }
+  .hhead { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; padding: 4px 0 8px; }
+  .hhead .chev { color: var(--dim); transition: transform .15s; width: 12px; }
+  section.collapsed .chev { transform: rotate(-90deg); }
+  section.collapsed .grid { display: none; }
+  .hhead h2 { margin: 0; font-size: 14px; font-weight: 650; }
+  .hhead .count { color: var(--dim); font-size: 12px; }
+  .pill { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); }
+  .pill.ok { color: var(--ok); border-color: rgba(79,201,138,.45); background: var(--ok-bg); }
+  .pill.warn { color: var(--warn); border-color: rgba(224,163,74,.45); background: var(--warn-bg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+
+  /* cards */
+  .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .15s; }
+  .card:hover { border-color: var(--line2); transform: translateY(-1px); }
+  .card.active { border-color: rgba(79,201,138,.7); box-shadow: 0 0 0 1px rgba(79,201,138,.35); }
+  .card.q6 { border-top: 2px solid var(--q6); } .card.q5 { border-top: 2px solid var(--q5); }
+  .pic { position: relative; aspect-ratio: 315 / 512; background: linear-gradient(180deg, #121722, #0f131b); display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 12px; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tags { position: absolute; left: 6px; right: 6px; top: 6px; display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; }
+  .tag { font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 5px; background: rgba(10,12,17,.78); border: 1px solid rgba(255,255,255,.08); color: var(--muted); }
+  .tag.q6 { color: var(--q6); } .tag.q5 { color: var(--q5); } .tag.q4 { color: var(--q4); } .tag.q3 { color: var(--q3); }
+  .tag.def { color: #cdd3df; }
+  .tag.on { color: var(--ok); border-color: rgba(79,201,138,.4); }
+  .tag.pulled { color: var(--accent); }
+  .body { padding: 8px 9px 9px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .name { font-weight: 600; font-size: 13px; line-height: 1.25; }
+  .sub { color: var(--dim); font-size: 11.5px; }
+  .acts { display: flex; gap: 6px; margin-top: auto; }
+  .acts .btn { flex: 1; }
+  .status { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 15px; }
+  .status.ok { color: var(--ok); } .status.run { color: var(--warn); } .status.bad { color: var(--bad); }
+  .status.link { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+  .empty { color: var(--muted); padding: 60px 0; text-align: center; }
+
+  /* dialog + toast */
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line2); border-radius: 12px; width: min(760px, 92vw); padding: 0; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  .dhead { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .dhead b { flex: 1; }
+  .dbody { padding: 14px; color: var(--muted); }
+  .dbody p { margin: 0 0 10px; }
+  .dbody b { color: var(--text); }
+  .dfoot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .sets { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .set { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .set:hover { border-color: var(--line2); }
+  .set input { accent-color: var(--accent); }
+  .set .nm { min-width: 92px; color: var(--text); font-size: 12.5px; }
+  .set .nm small { display: block; color: var(--dim); }
+  .set img { width: 34px; height: 34px; border-radius: 50%; }
+  .prog { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .prog .msg { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .prog.run .msg { color: var(--warn); } .prog.ok .msg { color: var(--ok); } .prog.bad .msg { color: var(--bad); }
+  .prog .mark { width: 14px; text-align: center; flex: none; font-weight: 700; }
+  pre.log { margin: 0; padding: 12px 14px; max-height: 62vh; overflow: auto; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; color: #cdd3df; }
+  .toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+  .toast { background: var(--panel2); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: 8px; padding: 9px 12px; max-width: 360px; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  .toast.ok { border-left-color: var(--ok); } .toast.bad { border-left-color: var(--bad); }
+
+  @media (max-width: 640px) {
+    .bar, .swaps, main { padding-left: 12px; padding-right: 12px; }
+    .search { width: 100%; }
+    .stats { margin-left: 0; width: 100%; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="bar">
+    <span class="brand">MLBB Skin Extractor<small>local</small></span>
+    <input id="q" class="field search" placeholder="Search skin, hero or id" autocomplete="off">
+    <select id="hero" class="field"><option value="">All heroes</option></select>
+    <select id="quality" class="field">
+      <option value="">All qualities</option>
+      <option value="6">Legend</option><option value="5">Quality 5</option><option value="4">Quality 4</option>
+      <option value="3">Quality 3</option><option value="2">Quality 2</option><option value="1">Quality 1</option>
+      <option value="0">Quality 0</option><option value="none">Not in collection</option>
+    </select>
+    <select id="state" class="field">
+      <option value="">All skins</option>
+      <option value="swapped">Swapped on phone</option>
+      <option value="pulled">Files pulled</option>
+      <option value="notpulled">Not pulled</option>
+      <option value="noimage">No portrait</option>
+    </select>
+    <label class="toggle" title="Swap the rest even if the hero's default model isn't downloaded yet (can mix models)"><input type="checkbox" id="force">Force</label>
+    <button id="refresh" class="btn" title="Re-list the game files on the phone">Rescan phone</button>
+    <span class="stats" id="stats"></span>
+  </div>
+  <div class="swaps" id="swaps"></div>
+</div>
+<main id="main"></main>
+
+<dialog id="dlg">
+  <div class="dhead"><b id="dtitle"></b><button class="btn sm" id="dclose">Close</button></div>
+  <div id="dcontent"></div>
+  <div class="dfoot" id="dfoot"></div>
+</dialog>
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const QNAME = {6: "Legend", 5: "Q5", 4: "Q4", 3: "Q3", 2: "Q2", 1: "Q1", 0: "Q0"};
+const heroName = (h) => h.replace(/_/g, " ");
+
+function safeGet(k) { try { return localStorage.getItem("skinstudy." + k); } catch { return null; } }
+function safeSet(k, v) { try { localStorage.setItem("skinstudy." + k, v); } catch {} }
+
+let skins = [], byId = new Map(), lastKey = "", pollTimer = null, logFor = null;
+const prevJobs = new Map();
+const collapsed = new Set(JSON.parse(safeGet("collapsed") || "[]"));
+
+function toast(msg, kind = "") {
+  const t = document.createElement("div");
+  t.className = "toast " + kind;
+  t.textContent = msg;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
+// ---------- data ----------
+async function load() {
+  clearTimeout(pollTimer);
+  try {
+    skins = await (await fetch("/api/skins")).json();
+  } catch {
+    toast("Viewer server not reachable", "bad");
+    pollTimer = setTimeout(load, 4000);
+    return;
+  }
+  byId = new Map(skins.map(s => [s.id, s]));
+  notifyFinished();
+  fillHeroes();
+  const key = JSON.stringify(skins.map(s => [s.id, s.image, s.pulled, s.showing, s.shown_on, s.job,
+    s.swap_job && [s.swap_job.state, s.swap_job.msg], s.target_job && [s.target_job.state, s.target_job.msg]]));
+  if (key !== lastKey) { lastKey = key; render(); }
+  if (logFor != null && $("dlg").open) showJob(logFor, true);
+  if (anyRunning()) pollTimer = setTimeout(load, 1200);
+}
+
+function anyRunning() {
+  return skins.some(s => (s.job && s.job.state === "running") || (s.swap_job && s.swap_job.state === "running"));
+}
+function swapRunning() { return skins.some(s => s.swap_job && s.swap_job.state === "running"); }
+
+function notifyFinished() {
+  for (const s of skins) {
+    const jobs = [[`p${s.id}`, s.job]];
+    jobs.push([`s${s.id}`, s.swap_job]);
+    for (const [key, j] of jobs) {
+      if (!j) continue;
+      if (prevJobs.get(key) === "running" && j.state !== "running") {
+        const label = key[0] === "p" ? `Zip ${s.name}`
+          : j.target ? `${byId.get(j.target)?.name || "#" + j.target} on ${s.name}` : `Revert ${s.name}`;
+        toast(`${label}: ${j.msg}`, j.state === "error" ? "bad" : "ok");
+      }
+      prevJobs.set(key, j.state);
+    }
+  }
+}
+
+let heroesFilled = false;
+function fillHeroes() {
+  if (heroesFilled) return;
+  heroesFilled = true;
+  const names = [...new Set(skins.map(s => s.hero))].sort((a, b) => a.localeCompare(b));
+  $("hero").insertAdjacentHTML("beforeend", names.map(h => `<option value="${esc(h)}">${esc(heroName(h))}</option>`).join(""));
+  const saved = safeGet("hero");
+  if (saved && names.includes(saved)) $("hero").value = saved;
+}
+
+// ---------- filters ----------
+function matches(s) {
+  const q = $("q").value.trim().toLowerCase();
+  if (q && !(s.name.toLowerCase().includes(q) || heroName(s.hero).toLowerCase().includes(q) || String(s.id).includes(q))) return false;
+  const h = $("hero").value;
+  if (h && s.hero !== h) return false;
+  const qf = $("quality").value;
+  if (qf === "none" && s.quality != null) return false;
+  if (qf && qf !== "none" && String(s.quality) !== qf) return false;
+  switch ($("state").value) {
+    case "swapped": return s.showing != null || (s.shown_on || []).length > 0;
+    case "pulled": return s.pulled;
+    case "notpulled": return !s.pulled;
+    case "noimage": return !s.image;
+  }
+  return true;
+}
+
+// ---------- swaps panel ----------
+function renderSwaps() {
+  const busy = swapRunning();
+  const rows = skins.filter(s => s.showing != null || s.swap_job).map(d => {
+    const j = d.swap_job;
+    const running = j && j.state === "running", err = j && j.state === "error";
+    if (!running && !err && d.showing == null) return "";
+    const tgtId = running || err ? j.target : d.showing;
+    const tgt = tgtId != null ? byId.get(tgtId) : null;
+    const img = tgt && tgt.image ? `<img class="thumb" src="/${encodeURI(tgt.image)}" alt="">` : `<span class="thumb"></span>`;
+    const title = `${esc(d.name)}${d.id === d.default ? " (default)" : ""}<span class="arrow">→</span>${tgt ? esc(tgt.name) : "original"}`;
+    const line = running || err ? j.msg
+      : j && j.state === "done" && j.target === d.showing ? "Done. Close MLBB fully and reopen it."
+      : `Showing #${d.showing} on the phone`;
+    return `<div class="swap ${running ? "running" : err ? "error" : ""}">
+      ${running ? '<span class="spin"></span>' : img}
+      <div class="txt"><div class="ttl"><span class="sub">${esc(heroName(d.hero))} · </span>${title}</div><div class="line" title="${esc(line)}">${esc(line)}</div></div>
+      ${j ? `<button class="btn sm" data-log="${d.id}">Log</button>` : ""}
+      ${d.showing != null ? `<button class="btn sm danger" data-revert="${d.id}" ${busy ? "disabled" : ""}>Revert</button>` : ""}
+    </div>`;
+  }).join("");
+  $("swaps").innerHTML = rows;
+  $("swaps").querySelectorAll("[data-log]").forEach(b => b.onclick = () => showLog(+b.dataset.log));
+  $("swaps").querySelectorAll("[data-revert]").forEach(b => b.onclick = () => askRevert(byId.get(+b.dataset.revert)));
+}
+
+// ---------- cards ----------
+function statusOf(s) {
+  const j = s.target_job;
+  if (j && j.state !== "done") return [j.state === "running" ? "run" : "bad", j.msg, true];
+  if (s.job && s.job.state === "running") return ["run", s.job.msg, "build"];
+  if (s.job && s.job.state === "error") return ["bad", s.job.msg, "build"];
+  if (s.job) return ["ok", s.job.msg, "build"];
+  return ["", ""];
+}
+
+function card(s) {
+  const el = document.createElement("div");
+  const isDef = s.id === s.default, on = (s.shown_on || []).length > 0;
+  el.className = `card${on ? " active" : ""}${s.quality === 6 ? " q6" : s.quality === 5 ? " q5" : ""}`;
+  const tags = [];
+  if (s.quality != null) tags.push(`<span class="tag q${s.quality}">${QNAME[s.quality]}</span>`);
+  if (isDef) tags.push(`<span class="tag def">Default</span>`);
+  if (s.showing != null) tags.push(`<span class="tag def">shows #${s.showing}</span>`);
+  if (on) tags.push(`<span class="tag on">On ${s.shown_on.map(b => "#" + b).join(", ")}</span>`);
+  if (s.pulled) tags.push(`<span class="tag pulled">Pulled</span>`);
+  const [cls, msg, isSwap] = statusOf(s);
+  const pullRunning = s.job && s.job.state === "running";
+  const busy = swapRunning();
+  let swapBtn = "";
+  if (s.default != null) {
+    if (!isDef) swapBtn += `<button class="btn sm primary" data-act="swap" ${busy ? "disabled" : ""} title="Make another skin of this hero (the default by default) look and sound like this one on the phone">${on ? "Re-apply" : "Apply"}</button>`;
+    if (s.showing != null) swapBtn += `<button class="btn sm danger" data-act="revert" ${busy ? "disabled" : ""} title="Restore this skin's original files">Revert</button>`;
+  }
+  el.innerHTML = `
+    <div class="pic">${s.image ? `<img loading="lazy" src="/${encodeURI(s.image)}" alt="">` : "no portrait"}
+      <div class="tags">${tags.join("")}</div></div>
+    <div class="body">
+      <div class="name">${esc(s.name || "(unnamed)")}</div>
+      <div class="sub">#${s.id}</div>
+      <div class="status ${cls}${isSwap ? " link" : ""}" title="${esc(msg)}">${esc(msg)}</div>
+      <div class="acts">
+        ${swapBtn}
+        ${s.default != null && !isDef ? `<button class="btn sm" data-act="zip" ${busy || pullRunning ? "disabled" : ""} title="Pull from the phone, convert onto the default skin and save it as android/<Hero>_<Skin>.zip in mlbb skins (dragon2017/assets/...). Phone not changed.">Zip</button>` : ""}
+      </div>
+    </div>`;
+  const sw = el.querySelector('[data-act="swap"]'), rv = el.querySelector('[data-act="revert"]');
+  if (sw) sw.onclick = () => askSwap(s);
+  const zb = el.querySelector('[data-act="zip"]');
+  if (zb) zb.onclick = () => zipSkin(s);
+  if (rv) rv.onclick = () => askRevert(s);
+  if (isSwap) el.querySelector(".status").onclick = () =>
+    isSwap === "build" ? showJob({kind: "build", id: s.id}) : showLog(baseOfJob(s.id));
+  return el;
+}
+
+function baseOfJob(targetId) {
+  const b = skins.find(x => x.swap_job && x.swap_job.target === targetId);
+  return b ? b.id : (byId.get(targetId) || {}).default;
+}
+
+function render() {
+  renderSwaps();
+  const list = skins.filter(matches);
+  const byHero = new Map();
+  for (const s of list) {
+    if (!byHero.has(s.hero)) byHero.set(s.hero, []);
+    byHero.get(s.hero).push(s);
+  }
+  const frag = document.createDocumentFragment();
+  for (const hero of [...byHero.keys()].sort((a, b) => a.localeCompare(b))) {
+    const items = byHero.get(hero).sort((a, b) => (a.id === a.default) - (b.id === b.default) ? (b.id === b.default) - (a.id === a.default) : a.id - b.id);
+    const heroSkins = skins.filter(s => s.hero === hero);
+    const sec = document.createElement("section");
+    sec.className = "hero" + (collapsed.has(hero) && !$("hero").value ? " collapsed" : "");
+    const pills = heroSkins.filter(s => s.showing != null).map(s => `<span class="pill ok">#${s.id} → #${s.showing}</span>`);
+    if (heroSkins.some(s => s.swap_job && s.swap_job.state === "running")) pills.push(`<span class="pill warn">swapping…</span>`);
+    sec.innerHTML = `<div class="hhead"><span class="chev">▾</span><h2>${esc(heroName(hero))}</h2><span class="count">${items.length}</span>${pills.join("")}</div><div class="grid"></div>`;
+    sec.querySelector(".hhead").onclick = () => {
+      sec.classList.toggle("collapsed");
+      sec.classList.contains("collapsed") ? collapsed.add(hero) : collapsed.delete(hero);
+      safeSet("collapsed", JSON.stringify([...collapsed]));
+    };
+    const grid = sec.querySelector(".grid");
+    for (const s of items) grid.appendChild(card(s));
+    frag.appendChild(sec);
+  }
+  const main = $("main");
+  main.replaceChildren(frag);
+  if (!list.length) main.innerHTML = `<div class="empty">No skins match these filters.</div>`;
+  const withImg = skins.filter(s => s.image).length, pulled = skins.filter(s => s.pulled).length;
+  const swapped = skins.filter(s => s.showing != null).length;
+  $("stats").textContent = `${list.length} shown · ${skins.length} skins · ${withImg} portraits · ${pulled} pulled · ${swapped} swapped`;
+}
+
+// ---------- actions ----------
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    toast(e.error || `Request failed (${r.status})`, "bad");
+    return false;
+  }
+  return true;
+}
+
+async function zipSkin(s) {
+  const body = {force: $("force").checked, onto: s.default};
+  if (await post(`/api/build/${s.id}`, body)) { await load(); showJob({kind: "build", id: s.id}); }
+}
+
+function dialog(title, html, buttons) {
+  $("dtitle").textContent = title;
+  $("dcontent").innerHTML = html;
+  const foot = $("dfoot");
+  foot.innerHTML = "";
+  foot.style.display = buttons.length ? "" : "none";
+  for (const [label, cls, fn] of buttons) {
+    const b = document.createElement("button");
+    b.className = "btn " + cls;
+    b.textContent = label;
+    b.onclick = () => { $("dlg").close(); if (fn) fn(); };
+    foot.appendChild(b);
+  }
+  if (!$("dlg").open) $("dlg").showModal();
+}
+
+async function askSwap(s) {
+  const def = byId.get(s.default);
+  const bases = skins.filter(x => x.hero === s.hero && x.id !== s.id && x.default === s.default)
+    .sort((a, b) => (b.id === b.default) - (a.id === a.default) || a.id - b.id);
+  const baseHtml = `<p style="margin-top:12px">Show on (this skin's files get replaced; the default unless you own another skin you'd rather use):</p>
+     <select id="onto" class="field" style="width:100%">${bases.map(x => `<option value="${x.id}">${esc(x.name)} #${x.id}${x.id === x.default ? " (default)" : ""}${x.showing != null ? ` · now shows #${x.showing}` : ""}</option>`).join("")}</select>`;
+  const opts = [$("force").checked && "Force"].filter(Boolean);
+  let info = {sets: []};
+  try { info = await (await fetch(`/api/iconsets/${s.id}`)).json(); } catch {}
+  const sets = info.sets || [];
+  const setHtml = `
+     <p style="margin-top:12px">Skill icons. Auto uses the game's own skin table (GameResAlternative), which knows each skin's icons.</p>
+     <div class="sets">
+       <label class="set"><input type="radio" name="iconset" value="" checked><span class="nm">Auto<small>game table</small></span></label>
+       <label class="set"><input type="radio" name="iconset" value="none"><span class="nm">Default icons<small>no change</small></span></label>
+       ${sets.map(x => `<label class="set"><input type="radio" name="iconset" value="${esc(x.set)}">
+         <span class="nm">${esc(x.set)}<small>${x.count} icons${x.matches_model ? " · matches model" : ""}</small></span>
+         ${x.icons.map(i => `<img title="${esc(i.name)}" src="data:image/png;base64,${i.png}">`).join("")}</label>`).join("")}
+     </div>`;
+  dialog(`Apply ${s.name}`,
+    `<div class="dbody"><p>The chosen skin will look and sound like <b>${esc(s.name)}</b> on the phone.</p>
+     <p>Includes the lobby showcase and stage. The stage is shared by some other heroes' skins, so their lobby background changes too.</p>
+     <p>Originals are backed up first, and Revert (on that skin) restores them. The first swap for a hero takes 1–2 minutes. Close MLBB fully and reopen it afterwards.</p>
+     ${opts.length ? `<p>Options: ${opts.join(", ")}</p>` : ""}${baseHtml}${setHtml}</div>`,
+    [["Cancel", "", null], ["Build zip only", "", async () => {
+      const pick = document.querySelector('input[name="iconset"]:checked');
+      const onto = +($("onto") ? $("onto").value : s.default);
+      const body = {force: $("force").checked, icon_set: pick ? pick.value : "", onto};
+      if (await post(`/api/build/${s.id}`, body)) { await load(); showJob({kind: "build", id: s.id}); }
+    }], ["Apply", "primary", async () => {
+      const pick = document.querySelector('input[name="iconset"]:checked');
+      const onto = +($("onto") ? $("onto").value : s.default);
+      const body = {force: $("force").checked, icon_set: pick ? pick.value : "", onto};
+      if (await post(`/api/swap/${s.id}`, body)) { await load(); showJob({kind: "swap", id: onto}); }
+    }]]);
+}
+
+function askRevert(s) {
+  dialog("Revert to original",
+    `<div class="dbody"><p>Restore the original files of <b>${esc(s.name)}</b> (${esc(heroName(s.hero))}) on the phone?</p>
+     <p>Close MLBB fully and reopen it afterwards.</p></div>`,
+    [["Cancel", "", null], ["Revert", "danger", async () => {
+      if (await post(`/api/revert/${s.id}`)) { await load(); showJob({kind: "swap", id: s.showing != null ? s.id : s.default}); }
+    }]]);
+}
+
+// Live progress dialog for an Apply/Revert (kind "swap", id = base skin) or a Zip build
+// (kind "build", id = target skin). load() refreshes it while it is open.
+function jobOf(spec) {
+  const d = byId.get(spec.id);
+  if (!d) return null;
+  return spec.kind === "build" ? d.job : (d.swap_job || d.target_job);
+}
+
+function showJob(spec, refresh = false) {
+  const j = jobOf(spec), d = byId.get(spec.id);
+  const body = (j && (j.log || j.msg)) || "Starting…";
+  const st = !j ? "run" : j.state === "running" ? "run" : j.state === "error" ? "bad" : "ok";
+  const head = `${st === "run" ? '<span class="spin"></span>' : `<span class="mark">${st === "ok" ? "✓" : "✕"}</span>`}
+    <span class="msg">${esc(st === "run" ? (j && j.msg) || "Starting…" : st === "ok" ? `Done: ${j.msg}` : `Failed: ${j.msg}`)}</span>`;
+  if (refresh) {
+    const pr = $("dcontent").querySelector(".prog"), pre = $("dcontent").querySelector("pre.log");
+    if (pr) { pr.className = `prog ${st}`; pr.innerHTML = head; }
+    if (pre) {
+      const atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
+      pre.textContent = body;
+      if (atEnd) pre.scrollTop = pre.scrollHeight;
+    }
+    return;
+  }
+  logFor = spec;
+  const who = d ? `${heroName(d.hero)} · ${d.name}` : "#" + spec.id;
+  dialog(`${spec.kind === "build" ? "Zip" : "Swap"} · ${who}`, `<div class="prog ${st}">${head}</div><pre class="log"></pre>`, []);
+  const pre = $("dcontent").querySelector("pre.log");
+  pre.textContent = body;
+  pre.scrollTop = pre.scrollHeight;
+}
+
+function showLog(baseId) { showJob({kind: "swap", id: baseId}); }
+
+$("dclose").onclick = () => $("dlg").close();
+$("dlg").addEventListener("close", () => { logFor = null; });
+
+// ---------- wiring ----------
+let typing;
+$("q").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(render, 120); });
+for (const id of ["quality", "state"]) $(id).addEventListener("input", render);
+$("hero").addEventListener("input", () => { safeSet("hero", $("hero").value); render(); });
+for (const id of ["force"]) {
+  $(id).checked = safeGet(id) === "1";
+  $(id).addEventListener("change", () => safeSet(id, $(id).checked ? "1" : "0"));
+}
+$("refresh").onclick = async () => {
+  const b = $("refresh");
+  b.disabled = true; b.textContent = "Scanning…";
+  const r = await (await fetch("/api/refresh", {method: "POST"})).json().catch(() => ({error: 1}));
+  b.disabled = false; b.textContent = "Rescan phone";
+  toast(r.error ? "Scan failed" : `Phone has ${r.files} game files`, r.error ? "bad" : "ok");
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+load();
+</script>
+</body>
+</html>
